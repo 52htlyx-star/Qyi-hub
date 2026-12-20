@@ -15,7 +15,7 @@ android {
         versionName = "1.0.0"
 
         // 由主机脚本自动替换为你的 GitHub Pages 永久地址
-        buildConfigField("String", "HUB_BASE_URL", "\"https://52htlyx-star.github.io/Qyi-hub"")
+        buildConfigField("String", "HUB_BASE_URL", "\"https://52htlyx-star.github.io/Qyi-hub\"")
     }
 
     buildFeatures {

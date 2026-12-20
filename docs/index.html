@@ -78,7 +78,7 @@
 
   <div class="actions">
     <a class="btn primary disabled" id="btnChat" href="#" target="_self">等待主机开放对话</a>
-    <a class="btn" id="btnApk" href="#" target="_blank">下载 Android 客户端 (.apk)</a>
+    <a class="btn" id="btnApk" href="https://github.com/52htlyx-star/Qyi-hub/releases/latest/download/Qyi.apk" target="_blank">下载 Android 客户端 (.apk)</a>
   </div>
 
   <div class="foot">
@@ -115,14 +115,11 @@ async function loadStatus() {
       bc.classList.add('disabled');
     }
     const ba = $('#btnApk');
-    if (d.apk_url && !d.apk_url.includes('__GH_USER__')) {
-      ba.href = d.apk_url;
-      ba.textContent = `下载 Android 客户端 (v${d.latest_version || '1.0.0'})`;
-      ba.classList.remove('disabled');
-    } else {
-      ba.textContent = 'Android 客户端打包就绪后自动开放下载';
-      ba.classList.add('disabled');
-    }
+    ba.href = (d.apk_url && !d.apk_url.includes('__GH_USER__'))
+      ? d.apk_url
+      : 'https://github.com/52htlyx-star/Qyi-hub/releases/latest/download/Qyi.apk';
+    ba.textContent = `下载 Android 客户端 (v${d.latest_version || '1.0.0'} · 随时可下)`;
+    ba.classList.remove('disabled');
   } catch (e) {
     $('#statusText').textContent = '状态读取失败，请稍后刷新';
   }
