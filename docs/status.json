@@ -1,10 +1,10 @@
 {
-  "is_open": false,
-  "chat_url": "",
-  "open_hours": "每晚 19:30 - 23:30 不定期开放",
-  "notice": "Qyi V0.54--こいし-2x 与五种性格基底已上线，欢迎体验！",
+  "is_open": true,
+  "chat_url": "https://registry-memo-newspapers-roger.trycloudflare.com",
+  "open_hours": "23：30--次日8：00",
+  "notice": "本次更新了Qyi的安卓客户端",
   "latest_version": "1.0.0",
   "version_code": 1,
   "apk_url": "https://github.com/52htlyx-star/Qyi-hub/releases/download/latest/Qyi.apk",
-  "updated_at": "2026-12-20 22:40"
+  "updated_at": "2026-12-20 23:28"
 }
