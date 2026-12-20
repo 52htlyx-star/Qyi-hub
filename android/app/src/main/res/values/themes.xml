@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Qyi" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#121417</item>
+        <item name="android:navigationBarColor">#121417</item>
+    </style>
+</resources>

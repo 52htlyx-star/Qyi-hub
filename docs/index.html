@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qyi · 对话开放与更新中心</title>
+<link rel="icon" type="image/png" href="./qyi_logo_light.png">
+<style>
+  :root{
+    --bg:#f5f3ee; --surface:#ffffff; --surface2:#f0ede6; --ink:#2b2d31; --muted:#7f858f; --faint:#b5b8bf;
+    --line:#e8e4db; --accent:#5b8c85; --accent-soft:#e4eeeb; --warm:#b07a4f; --warm-soft:#f8ede3;
+    --shadow:0 2px 10px rgba(40,36,28,.05),0 12px 32px rgba(40,36,28,.06);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#121417; --surface:#1b1e23; --surface2:#22262d; --ink:#e4e6ea; --muted:#8b919b; --faint:#555b64;
+      --line:#2a2e35; --accent:#82b5ac; --accent-soft:#1f2c2a; --warm:#d1a27a; --warm-soft:#2d231b;
+      --shadow:0 2px 10px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.32);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei UI","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{display:flex;align-items:center;justify-content:center;padding:24px 16px;position:relative;overflow-x:hidden}
+  .aura{position:fixed;width:440px;height:440px;border-radius:50%;filter:blur(95px);opacity:.18;pointer-events:none;
+    background:radial-gradient(circle,var(--accent) 0%,transparent 70%);top:6%;left:50%;transform:translateX(-50%);
+    animation:auraPulse 7s ease-in-out infinite}
+  @keyframes auraPulse{0%,100%{transform:translateX(-50%) scale(1);opacity:.15}50%{transform:translateX(-50%) scale(1.16);opacity:.25}}
+  .card{position:relative;width:min(460px,100%);background:var(--surface);border:1px solid var(--line);border-radius:24px;
+    padding:30px 26px 26px;box-shadow:var(--shadow);text-align:center;animation:rise .45s cubic-bezier(.22,1,.36,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .logo{width:56px;height:56px;object-fit:contain;margin-bottom:10px;animation:float 4.5s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.6px}
+  .sub{font-size:13px;color:var(--muted);margin:6px 0 18px}
+
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;font-size:13px;font-weight:600;
+    background:var(--surface2);color:var(--muted);margin-bottom:18px;transition:all .3s}
+  .badge.open{background:var(--accent-soft);color:var(--accent)}
+  .badge.closed{background:var(--warm-soft);color:var(--warm)}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+  .badge.open .dot{animation:blink 1.8s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.4)}}
+
+  .info{background:var(--surface2);border-radius:16px;padding:14px 16px;text-align:left;font-size:13px;line-height:1.75;margin-bottom:18px}
+  .info .row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+  .info .k{color:var(--muted);flex-shrink:0}
+  .info .v{color:var(--ink);text-align:right;word-break:break-word}
+  .notice{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--ink);font-size:12.5px}
+
+  .actions{display:flex;flex-direction:column;gap:10px}
+  .btn{display:block;width:100%;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);
+    color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .12s,opacity .2s,border-color .2s}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 28%,transparent)}
+  .btn.primary:hover{opacity:.92}
+  .btn.disabled{opacity:.42;pointer-events:none}
+  .foot{margin-top:16px;font-size:11px;color:var(--faint);display:flex;justify-content:space-between;align-items:center}
+  .foot button{border:none;background:none;color:var(--muted);font-size:11px;cursor:pointer;padding:2px 6px}
+  .foot button:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="aura"></div>
+<main class="card">
+  <img id="logo" class="logo" src="./qyi_logo_light.png" alt="Qyi">
+  <h1>Qyi</h1>
+  <p class="sub">对话开放状态 · 客户端更新中心</p>
+
+  <div class="badge" id="statusBadge"><i class="dot"></i><span id="statusText">正在同步主机状态…</span></div>
+
+  <div class="info">
+    <div class="row"><span class="k">开放时间</span><span class="v" id="openHours">—</span></div>
+    <div class="row"><span class="k">最新客户端</span><span class="v" id="verText">—</span></div>
+    <div class="row"><span class="k">最近同步</span><span class="v" id="updText">—</span></div>
+    <div class="notice" id="noticeText">正在获取公告…</div>
+  </div>
+
+  <div class="actions">
+    <a class="btn primary disabled" id="btnChat" href="#" target="_self">等待主机开放对话</a>
+    <a class="btn" id="btnApk" href="#" target="_blank">下载 Android 客户端 (.apk)</a>
+  </div>
+
+  <div class="foot">
+    <span>永久入口 · 建议收藏或安装 App</span>
+    <button id="btnRefresh">刷新状态</button>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+if (matchMedia('(prefers-color-scheme:dark)').matches) $('#logo').src = './qyi_logo_dark.png';
+
+async function loadStatus() {
+  try {
+    const r = await fetch('./status.json?t=' + Date.now(), { cache: 'no-store' });
+    const d = await r.json();
+    const open = !!d.is_open && !!d.chat_url;
+    const badge = $('#statusBadge');
+    badge.className = 'badge ' + (open ? 'open' : 'closed');
+    $('#statusText').textContent = open ? '主机在线 · 对话开放中' : '主机休息中 · 暂未开放';
+    $('#openHours').textContent = d.open_hours || '不定期开放';
+    $('#verText').textContent = 'v' + (d.latest_version || '1.0.0');
+    $('#updText').textContent = d.updated_at || '—';
+    $('#noticeText').textContent = '公告：' + (d.notice || '暂无新公告');
+
+    const bc = $('#btnChat');
+    if (open) {
+      bc.href = d.chat_url;
+      bc.textContent = '立即进入 Qyi 对话';
+      bc.classList.remove('disabled');
+    } else {
+      bc.href = '#';
+      bc.textContent = '主机休息中，开放后将自动通知';
+      bc.classList.add('disabled');
+    }
+    const ba = $('#btnApk');
+    if (d.apk_url && !d.apk_url.includes('__GH_USER__')) {
+      ba.href = d.apk_url;
+      ba.textContent = `下载 Android 客户端 (v${d.latest_version || '1.0.0'})`;
+      ba.classList.remove('disabled');
+    } else {
+      ba.textContent = 'Android 客户端打包就绪后自动开放下载';
+      ba.classList.add('disabled');
+    }
+  } catch (e) {
+    $('#statusText').textContent = '状态读取失败，请稍后刷新';
+  }
+}
+$('#btnRefresh').onclick = loadStatus;
+loadStatus();
+setInterval(loadStatus, 30000);
+</script>
+</body>
+</html>
