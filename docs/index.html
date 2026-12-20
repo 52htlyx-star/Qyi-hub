@@ -78,7 +78,7 @@
 
   <div class="actions">
     <a class="btn primary disabled" id="btnChat" href="#" target="_self">等待主机开放对话</a>
-    <a class="btn" id="btnApk" href="https://github.com/52htlyx-star/Qyi-hub/releases/latest/download/Qyi.apk" target="_blank">下载 Android 客户端 (.apk)</a>
+    <a class="btn" id="btnApk" href="https://github.com/52htlyx-star/Qyi-hub/releases/download/latest/Qyi.apk" target="_blank">下载 Android 客户端 (.apk)</a>
   </div>
 
   <div class="foot">
@@ -117,7 +117,7 @@ async function loadStatus() {
     const ba = $('#btnApk');
     ba.href = (d.apk_url && !d.apk_url.includes('__GH_USER__'))
       ? d.apk_url
-      : 'https://github.com/52htlyx-star/Qyi-hub/releases/latest/download/Qyi.apk';
+      : 'https://github.com/52htlyx-star/Qyi-hub/releases/download/latest/Qyi.apk';
     ba.textContent = `下载 Android 客户端 (v${d.latest_version || '1.0.0'} · 随时可下)`;
     ba.classList.remove('disabled');
   } catch (e) {
