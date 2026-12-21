@@ -11,11 +11,11 @@ android {
         applicationId = "com.qyi.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.1.3"
+        versionCode = 8
+        versionName = "1.1.4"
 
-        // 由主机脚本自动替换为你的 GitHub Pages 永久地址
-        buildConfigField("String", "HUB_BASE_URL", "\"https://52htlyx-star.github.io/Qyi-hub\"")
+        // 永久独立官网地址（Cloudflare HTTPS 全程加密）
+        buildConfigField("String", "HUB_BASE_URL", "\"https://untitledcompany.studio\"")
     }
 
     buildFeatures {
