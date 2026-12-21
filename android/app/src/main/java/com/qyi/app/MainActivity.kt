@@ -2,7 +2,6 @@ package com.qyi.app
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -10,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -17,6 +17,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -35,6 +36,7 @@ import kotlin.concurrent.thread
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private lateinit var updater: InAppUpdater
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pausedAtMs: Long = 0L
 
@@ -49,11 +51,35 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { /* 静默处理，不影响正常使用 */ }
 
+    private val unknownSourceLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (::updater.isInitialized) {
+            updater.onUnknownSourcePermissionResult()
+        }
+    }
+
+    inner class QyiJsBridge {
+        @JavascriptInterface
+        fun getVersionName(): String = BuildConfig.VERSION_NAME
+
+        @JavascriptInterface
+        fun getVersionCode(): Int = BuildConfig.VERSION_CODE
+
+        @JavascriptInterface
+        fun checkUpdate() {
+            runOnUiThread { checkUpdateManually() }
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         @Suppress("DEPRECATION")
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+
+        updater = InAppUpdater(this, unknownSourceLauncher)
+        updater.cleanupOldApks()
 
         webView = WebView(this)
         setContentView(webView)
@@ -66,6 +92,8 @@ class MainActivity : AppCompatActivity() {
         settings.cacheMode = WebSettings.LOAD_DEFAULT
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
 
+        webView.addJavascriptInterface(QyiJsBridge(), "QyiApp")
+
         val cm = CookieManager.getInstance()
         cm.setAcceptCookie(true)
         cm.setAcceptThirdPartyCookies(webView, true)
@@ -73,8 +101,8 @@ class MainActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url?.toString() ?: return false
-                if (url.endsWith(".apk")) {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                if (url.endsWith(".apk", ignoreCase = true)) {
+                    updater.startDownloadAndInstall("", url)
                     return true
                 }
                 return false
@@ -160,6 +188,49 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun checkUpdateManually() {
+        val hubBase = BuildConfig.HUB_BASE_URL.trimEnd('/')
+        val statusUrl = "$hubBase/status.json?t=${System.currentTimeMillis()}"
+        Toast.makeText(this, "正在检查新版本…", Toast.LENGTH_SHORT).show()
+        thread {
+            try {
+                val conn = (URL(statusUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 6000
+                    readTimeout = 6000
+                    setRequestProperty("Cache-Control", "no-cache")
+                }
+                if (conn.responseCode == 200) {
+                    val body = conn.inputStream.bufferedReader(Charsets.UTF_8).readText()
+                    val j = JSONObject(body)
+                    val remoteCode = j.optInt("version_code", 1)
+                    val updateVer = j.optString("latest_version", "")
+                    val updateApk = j.optString("apk_url", "")
+                    val updateNotice = j.optString("notice", "")
+                    runOnUiThread {
+                        if (remoteCode > BuildConfig.VERSION_CODE && updateApk.startsWith("http")) {
+                            updater.showUpdatePrompt(updateVer, updateApk, updateNotice)
+                        } else {
+                            Toast.makeText(
+                                this,
+                                "当前已是最新版本 v${BuildConfig.VERSION_NAME}",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                } else {
+                    runOnUiThread {
+                        Toast.makeText(this, "检查更新失败，请稍后再试", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                conn.disconnect()
+            } catch (_: Exception) {
+                runOnUiThread {
+                    Toast.makeText(this, "网络连接异常，无法检查更新", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
     private fun fetchStatusAndLoad() {
         val hubBase = BuildConfig.HUB_BASE_URL.trimEnd('/')
         val statusUrl = "$hubBase/status.json?t=${System.currentTimeMillis()}"
@@ -191,22 +262,21 @@ class MainActivity : AppCompatActivity() {
                         updateNotice = j.optString("notice", "")
                     }
                     // 同步状态快照，避免重复弹旧通知
-                    StatusCheckWorker.saveSnapshot(this, isOpen, j.optString("latest_version", ""), j.optString("notice", ""))
+                    StatusCheckWorker.saveSnapshot(
+                        this,
+                        isOpen,
+                        j.optString("latest_version", ""),
+                        j.optString("notice", "")
+                    )
                 }
+                conn.disconnect()
             } catch (_: Exception) {
-                targetUrl = "$hubBase/"
+                targetUrl = "$hubBase/?app=1"
             }
             runOnUiThread {
                 webView.loadUrl(targetUrl)
                 if (updateVer.isNotEmpty() && updateApk.startsWith("http")) {
-                    AlertDialog.Builder(this)
-                        .setTitle("发现 Qyi 新版本 v$updateVer")
-                        .setMessage(if (updateNotice.isNotEmpty()) updateNotice else "已有新版客户端可供下载更新。")
-                        .setPositiveButton("立即下载更新") { _, _ ->
-                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(updateApk)))
-                        }
-                        .setNegativeButton("稍后", null)
-                        .show()
+                    updater.showUpdatePrompt(updateVer, updateApk, updateNotice)
                 }
             }
         }

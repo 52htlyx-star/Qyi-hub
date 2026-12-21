@@ -86,7 +86,10 @@
 
   <div class="foot">
     <span>永久入口 · 建议收藏或安装 App</span>
-    <button id="btnRefresh">刷新状态</button>
+    <div>
+      <button id="btnCheckUpd" style="display:none">检查更新</button>
+      <button id="btnRefresh">刷新状态</button>
+    </div>
   </div>
   <div class="slogan">
     <em>Never hardcoded. Always becoming.</em>
@@ -102,7 +105,14 @@ const forceOffline = new URLSearchParams(location.search).get('offline') === '1'
 if (isInApp) {
   $('.sub').textContent = '手机客户端 · 实时同步主机状态';
   $('#btnApk').style.display = 'none';
-  $('.foot span').textContent = '已开启后台自动提醒 · 上线即推送通知';
+  $('.foot span').textContent = window.QyiApp
+    ? `客户端 v${window.QyiApp.getVersionName()} · 支持应用内免跳转更新`
+    : '已开启后台自动提醒 · 上线即推送通知';
+  if (window.QyiApp && typeof window.QyiApp.checkUpdate === 'function') {
+    const bu = $('#btnCheckUpd');
+    bu.style.display = 'inline-block';
+    bu.onclick = () => window.QyiApp.checkUpdate();
+  }
 }
 
 async function loadStatus() {
