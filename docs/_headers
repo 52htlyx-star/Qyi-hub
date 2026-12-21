@@ -12,4 +12,4 @@
 /Qyi.apk
   Content-Type: application/vnd.android.package-archive
   Content-Disposition: attachment; filename="Qyi.apk"
-  Cache-Control: public, max-age=300
+  Cache-Control: public, max-age=60, must-revalidate
