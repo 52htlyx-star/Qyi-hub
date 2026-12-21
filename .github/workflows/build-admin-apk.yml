@@ -1,0 +1,52 @@
+name: Build Qyi Admin Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'android-admin/**'
+      - '.github/workflows/build-admin-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-admin-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Qyi Admin APK
+        working-directory: android-admin
+        run: gradle assembleRelease --no-daemon
+
+      - name: Rename Admin APK
+        run: cp android-admin/app/build/outputs/apk/release/app-release.apk Qyi-Admin.apk
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Qyi-Admin-APK
+          path: Qyi-Admin.apk
+
+      - name: Publish to GitHub Release (admin-latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: admin-latest
+          name: Qyi Admin 管理端客户端 (仅站长自用)
+          body: "Qyi 户外远程管理客户端：支持从 5G/Tailscale 安全启停主机 Qyi、查看显存/温度/日志并同步官网公告。不放入公开官网下载区。"
+          files: Qyi-Admin.apk
+          prerelease: true
