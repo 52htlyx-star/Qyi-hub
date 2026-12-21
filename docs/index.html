@@ -483,12 +483,33 @@ if (isInApp && window.QyiApp) {
   }
 }
 
+/* ---------- 实时探活：防止主机异常断线/关机后网页仍误报“在线” ---------- */
+async function probeChatAlive(chatUrl) {
+  if (!chatUrl || !chatUrl.startsWith('http')) return false;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 3500);
+  try {
+    const url = chatUrl.replace(/\/+$/, '') + '/api/bootstrap?t=' + Date.now();
+    const r = await fetch(url, { mode: 'cors', cache: 'no-store', signal: ctl.signal });
+    return r.ok;
+  } catch (e) {
+    // 任何网络中断 / 530 隧道失效 / 超时 / 非 200 一律视为未真正上线
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /* ---------- 同步主机 status.json ---------- */
 async function loadStatus() {
   try {
     const r = await fetch('./status.json?t=' + Date.now(), { cache: 'no-store' });
     const d = await r.json();
-    const open = !forceOffline && !!d.is_open && !!d.chat_url;
+    let open = !forceOffline && !!d.is_open && !!d.chat_url;
+    if (open) {
+      // 二次真实探活：确认主机隧道确实连通且服务已就绪
+      open = await probeChatAlive(d.chat_url);
+    }
     if (isInApp && open) {
       location.replace(d.chat_url);
       return;
