@@ -548,8 +548,9 @@ async function loadStatus() {
       cChat.textContent = '等待主机开放';
       cChat.classList.add('disabled');
     }
-    $('#heroBtnApk').href = apk;
-    $('#footBtnApk').href = apk;
+    // 官网按钮始终使用同源相对路径 ./Qyi.apk，确保 http/https 下都能直接下载不出错
+    $('#heroBtnApk').href = './Qyi.apk';
+    $('#footBtnApk').href = './Qyi.apk';
     $('#heroApkLabel').textContent = `下载 Android 客户端 (v${ver})`;
     $('#footApkLabel').textContent = `下载 Qyi Android 客户端 (v${ver})`;
 
