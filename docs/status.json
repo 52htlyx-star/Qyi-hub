@@ -1,7 +1,7 @@
 {
   "is_open": true,
   "chat_url": "https://qyi.untitledcompany.studio",
-  "open_hours": "23：30--次日8：00",
+  "open_hours": "18:10--23:10",
   "notice": "Qyi 似乎开始留意你的动静了。\n客户端新增无感增量热更新机制（ui_rev 自动刷缓存 + 远程配置下发），此后小更新无需重装。",
   "latest_version": "1.1.5",
   "version_code": 9,
@@ -11,5 +11,5 @@
     "presence_enabled": true,
     "fallback_hub": "https://qyi-hub.pages.dev"
   },
-  "updated_at": "2026-12-21 18:13"
+  "updated_at": "2026-12-21 18:14"
 }
