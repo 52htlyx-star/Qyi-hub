@@ -4,6 +4,8 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -39,6 +41,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var updater: InAppUpdater
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pausedAtMs: Long = 0L
+    private var lastBackPressMs: Long = 0L
 
     private val filePickerLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -81,8 +84,19 @@ class MainActivity : AppCompatActivity() {
         updater = InAppUpdater(this, unknownSourceLauncher)
         updater.cleanupOldApks()
 
-        webView = WebView(this)
+        val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val bgHex = if (isNight) "#121417" else "#F5F3EE"
+        val inkHex = if (isNight) "#E4E6EA" else "#2B2D31"
+        val mutedHex = if (isNight) "#8B919B" else "#8A8F98"
+        val accentHex = if (isNight) "#82B5AC" else "#5B8C85"
+        window.decorView.setBackgroundColor(Color.parseColor(bgHex))
+
+        webView = WebView(this).apply {
+            setBackgroundColor(Color.parseColor(bgHex))
+        }
         setContentView(webView)
+        showWarmSplash(bgHex, inkHex, mutedHex, accentHex)
 
         val settings = webView.settings
         settings.javaScriptEnabled = true
@@ -138,13 +152,50 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack() else finish()
+                webView.evaluateJavascript(
+                    "(function(){return window.handleAndroidBack ? !!window.handleAndroidBack() : false;})()"
+                ) { res ->
+                    if (res == "true") return@evaluateJavascript
+                    val curUrl = webView.url ?: ""
+                    if (webView.canGoBack() && !curUrl.startsWith("about:blank")) {
+                        webView.goBack()
+                    } else {
+                        val now = System.currentTimeMillis()
+                        if (now - lastBackPressMs < 2000L) {
+                            finish()
+                        } else {
+                            lastBackPressMs = now
+                            Toast.makeText(this@MainActivity, "再按一次退出 Qyi", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
             }
         })
 
         requestNotifIfNeeded()
         scheduleBackgroundWatcher()
         fetchStatusAndLoad()
+    }
+
+    private fun showWarmSplash(bgHex: String, inkHex: String, mutedHex: String, accentHex: String) {
+        val html = """
+            <!DOCTYPE html>
+            <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+            <style>
+              html,body{margin:0;height:100%;background:$bgHex;color:$inkHex;display:flex;align-items:center;justify-content:center;
+                font-family:system-ui,-apple-system,sans-serif;user-select:none}
+              .wrap{text-align:center;animation:fade .35s ease}
+              .dot{width:14px;height:14px;border-radius:50%;background:$accentHex;margin:0 auto 18px;
+                box-shadow:0 0 0 0 $accentHex;animation:pulse 2.2s ease-in-out infinite}
+              .t{font-size:20px;font-weight:600;letter-spacing:1.2px}
+              .s{font-size:12px;color:$mutedHex;margin-top:8px;letter-spacing:.4px}
+              @keyframes pulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.35);opacity:1}}
+              @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+            </style></head><body>
+              <div class="wrap"><div class="dot"></div><div class="t">Qyi</div><div class="s">正在唤醒连接…</div></div>
+            </body></html>
+        """.trimIndent()
+        webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
     }
 
     private fun requestNotifIfNeeded() {
