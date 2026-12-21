@@ -36,6 +36,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var pausedAtMs: Long = 0L
 
     private val filePickerLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -213,6 +214,21 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        pausedAtMs = System.currentTimeMillis()
         CookieManager.getInstance().flush()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (pausedAtMs > 0L) {
+            val awaySec = (System.currentTimeMillis() - pausedAtMs) / 1000L
+            pausedAtMs = 0L
+            if (awaySec >= 20L) {
+                webView.evaluateJavascript(
+                    "window.onAppReturnFromBackground && window.onAppReturnFromBackground($awaySec);",
+                    null
+                )
+            }
+        }
     }
 }

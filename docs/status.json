@@ -2,9 +2,9 @@
   "is_open": true,
   "chat_url": "https://postcards-identified-ward-dev.trycloudflare.com",
   "open_hours": "23：30--次日8：00",
-  "notice": "v1.0.2 更新：新增主机存活探针与断线优雅回退，彻底杜绝白屏报错！",
-  "latest_version": "1.0.2",
-  "version_code": 3,
+  "notice": "v1.1.0 大更新：新增性格驱动的主动感知搭话（切屏/待机/翻UI自生成），全面替换原生旧选择框为磨砂玻璃动效组件！",
+  "latest_version": "1.1.0",
+  "version_code": 4,
   "apk_url": "https://github.com/52htlyx-star/Qyi-hub/releases/download/latest/Qyi.apk",
-  "updated_at": "2026-12-21 08:24"
+  "updated_at": "2026-12-21 09:11"
 }
