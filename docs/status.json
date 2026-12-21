@@ -1,10 +1,10 @@
 {
-  "is_open": true,
-  "chat_url": "https://postcards-identified-ward-dev.trycloudflare.com",
+  "is_open": false,
+  "chat_url": "",
   "open_hours": "23：30--次日8：00",
   "notice": "Qyi 似乎开始留意你的动静了。\n客户端同步优化了界面动效及部分UI表现，并新增应用内更新。",
   "latest_version": "1.1.1",
   "version_code": 5,
   "apk_url": "https://github.com/52htlyx-star/Qyi-hub/releases/download/latest/Qyi.apk",
-  "updated_at": "2026-12-21 09:36"
+  "updated_at": "2026-12-21 09:46"
 }
