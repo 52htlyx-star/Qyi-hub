@@ -70,6 +70,14 @@ class MainActivity : AppCompatActivity() {
         fun getVersionCode(): Int = BuildConfig.VERSION_CODE
 
         @JavascriptInterface
+        fun getUiRev(): Int =
+            getSharedPreferences("qyi_hot_prefs", MODE_PRIVATE).getInt("ui_rev", 0)
+
+        @JavascriptInterface
+        fun getRemoteConfig(): String =
+            getSharedPreferences("qyi_hot_prefs", MODE_PRIVATE).getString("remote_config", "{}") ?: "{}"
+
+        @JavascriptInterface
         fun checkUpdate() {
             runOnUiThread { checkUpdateManually() }
         }
@@ -255,7 +263,8 @@ class MainActivity : AppCompatActivity() {
                     val j = JSONObject(body)
                     val remoteCode = j.optInt("version_code", 1)
                     val updateVer = j.optString("latest_version", "")
-                    val updateApk = j.optString("apk_url", "")
+                    val rawApk = j.optString("apk_url", "")
+                    val updateApk = appendCacheBust(rawApk, remoteCode)
                     val updateNotice = j.optString("notice", "")
                     runOnUiThread {
                         if (remoteCode > BuildConfig.VERSION_CODE && updateApk.startsWith("http")) {
@@ -282,6 +291,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun appendCacheBust(apkUrl: String, versionCode: Int): String {
+        if (apkUrl.isBlank() || apkUrl.contains("?v=") || apkUrl.contains("&v=")) return apkUrl
+        val sep = if (apkUrl.contains("?")) "&" else "?"
+        return "$apkUrl${sep}v=$versionCode"
+    }
+
     private fun fetchStatusAndLoad() {
         val hubBase = BuildConfig.HUB_BASE_URL.trimEnd('/')
         val statusUrl = "$hubBase/status.json?t=${System.currentTimeMillis()}"
@@ -290,6 +305,7 @@ class MainActivity : AppCompatActivity() {
             var updateVer = ""
             var updateApk = ""
             var updateNotice = ""
+            var shouldClearCache = false
             try {
                 val conn = (URL(statusUrl).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 6000
@@ -299,17 +315,34 @@ class MainActivity : AppCompatActivity() {
                 if (conn.responseCode == 200) {
                     val body = conn.inputStream.bufferedReader(Charsets.UTF_8).readText()
                     val j = JSONObject(body)
+
+                    // 增量无感热更新：ui_rev 变化时自动清理 WebView 静态缓存（保留登录 Cookie），
+                    // 同时下发 remote_config，让 90% 小更新无需重新安装 APK 即可秒生效
+                    val hotPrefs = getSharedPreferences("qyi_hot_prefs", MODE_PRIVATE)
+                    val remoteUiRev = j.optInt("ui_rev", 0)
+                    val localUiRev = hotPrefs.getInt("ui_rev", 0)
+                    if (remoteUiRev > localUiRev) {
+                        shouldClearCache = true
+                    }
+                    val cfgJson = j.optJSONObject("config")?.toString() ?: "{}"
+                    hotPrefs.edit()
+                        .putInt("ui_rev", remoteUiRev)
+                        .putString("remote_config", cfgJson)
+                        .apply()
+
                     val isOpen = j.optBoolean("is_open", false)
                     val chatUrl = j.optString("chat_url", "").trim()
                     if (isOpen && chatUrl.startsWith("http") && isChatUrlAlive(chatUrl)) {
                         targetUrl = chatUrl
                     } else if (isOpen) {
-                        targetUrl = "$hubBase/?app=1&offline=1"
+                        targetUrl = "$hubBase/?app=1&offline=1&r=$remoteUiRev"
+                    } else {
+                        targetUrl = "$hubBase/?app=1&r=$remoteUiRev"
                     }
                     val remoteCode = j.optInt("version_code", 1)
                     if (remoteCode > BuildConfig.VERSION_CODE) {
                         updateVer = j.optString("latest_version", "")
-                        updateApk = j.optString("apk_url", "")
+                        updateApk = appendCacheBust(j.optString("apk_url", ""), remoteCode)
                         updateNotice = j.optString("notice", "")
                     }
                     // 同步状态快照，避免重复弹旧通知
@@ -325,6 +358,9 @@ class MainActivity : AppCompatActivity() {
                 targetUrl = "$hubBase/?app=1"
             }
             runOnUiThread {
+                if (shouldClearCache) {
+                    webView.clearCache(true)
+                }
                 webView.loadUrl(targetUrl)
                 if (updateVer.isNotEmpty() && updateApk.startsWith("http")) {
                     updater.showUpdatePrompt(updateVer, updateApk, updateNotice)
