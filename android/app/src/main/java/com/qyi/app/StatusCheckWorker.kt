@@ -19,15 +19,39 @@ import java.net.URL
 
 class StatusCheckWorker(appContext: Context, params: WorkerParameters) : Worker(appContext, params) {
 
+    private fun openHttpsWithRedirects(initialUrl: String): HttpURLConnection {
+        var currentUrl = initialUrl
+        var redirects = 0
+        while (redirects < 6) {
+            val u = URL(currentUrl)
+            if (!u.protocol.equals("https", ignoreCase = true)) {
+                throw SecurityException("Non-HTTPS redirect blocked")
+            }
+            val conn = (u.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 6000
+                readTimeout = 6000
+                instanceFollowRedirects = false
+                setRequestProperty("Cache-Control", "no-cache")
+            }
+            val code = conn.responseCode
+            if (code in listOf(301, 302, 303, 307, 308)) {
+                val loc = conn.getHeaderField("Location")
+                conn.disconnect()
+                if (loc.isNullOrBlank()) throw IllegalStateException("Empty Location")
+                currentUrl = URL(u, loc).toString()
+                redirects++
+            } else {
+                return conn
+            }
+        }
+        throw IllegalStateException("Too many redirects")
+    }
+
     override fun doWork(): Result {
         val hubBase = BuildConfig.HUB_BASE_URL.trimEnd('/')
         val statusUrl = "$hubBase/status.json?t=${System.currentTimeMillis()}"
         return try {
-            val conn = (URL(statusUrl).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 6000
-                readTimeout = 6000
-                setRequestProperty("Cache-Control", "no-cache")
-            }
+            val conn = openHttpsWithRedirects(statusUrl)
             if (conn.responseCode != 200) return Result.retry()
             val body = conn.inputStream.bufferedReader(Charsets.UTF_8).readText()
             val j = JSONObject(body)

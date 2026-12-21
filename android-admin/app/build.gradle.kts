@@ -11,8 +11,8 @@ android {
         applicationId = "com.qyi.admin"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.0_こいし"
     }
 
     buildFeatures {
@@ -21,10 +21,13 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("qyi-release.jks")
-            storePassword = System.getenv("QYI_STORE_PASS") ?: "qyi-untitled-2026"
-            keyAlias = System.getenv("QYI_KEY_ALIAS") ?: "qyi"
-            keyPassword = System.getenv("QYI_KEY_PASS") ?: "qyi-untitled-2026"
+            val ksPath = System.getenv("QYI_ADMIN_STORE_FILE")?.trim().orEmpty()
+            if (ksPath.isNotEmpty()) {
+                storeFile = file(ksPath)
+            }
+            storePassword = System.getenv("QYI_ADMIN_STORE_PASS") ?: ""
+            keyAlias = System.getenv("QYI_ADMIN_KEY_ALIAS") ?: ""
+            keyPassword = System.getenv("QYI_ADMIN_KEY_PASS") ?: ""
         }
     }
 

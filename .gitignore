@@ -1,0 +1,13 @@
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+local.properties
+.gradle/
+android/.gradle/
+android/build/
+android/app/build/
+android-admin/.gradle/
+android-admin/build/
+android-admin/app/build/

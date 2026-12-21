@@ -62,23 +62,59 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    @Volatile
+    private var currentWebOriginTrusted: Boolean = true
+
+    private fun isTrustedWebOrigin(rawUrl: String?): Boolean {
+        if (rawUrl.isNullOrBlank()) return false
+        if (rawUrl.startsWith("about:blank")) return true
+        return try {
+            val u = Uri.parse(rawUrl)
+            val scheme = (u.scheme ?: "").lowercase()
+            val host = (u.host ?: "").lowercase()
+            scheme == "https" && (
+                host == "untitledcompany.studio" ||
+                host.endsWith(".untitledcompany.studio") ||
+                host == "qyi-hub.pages.dev"
+            )
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun isTrustedApkUri(uri: Uri?): Boolean {
+        if (uri == null) return false
+        val scheme = (uri.scheme ?: "").lowercase()
+        val host = (uri.host ?: "").lowercase()
+        val path = (uri.path ?: "").lowercase()
+        if (scheme != "https" || !path.endsWith(".apk")) return false
+        return host == "untitledcompany.studio" ||
+            host.endsWith(".untitledcompany.studio") ||
+            host == "qyi-hub.pages.dev" ||
+            (host == "github.com" && path.startsWith("/52htlyx-star/qyi-hub/")) ||
+            host.endsWith(".githubusercontent.com")
+    }
+
     inner class QyiJsBridge {
         @JavascriptInterface
-        fun getVersionName(): String = BuildConfig.VERSION_NAME
+        fun getVersionName(): String = if (currentWebOriginTrusted) BuildConfig.VERSION_NAME else ""
 
         @JavascriptInterface
-        fun getVersionCode(): Int = BuildConfig.VERSION_CODE
+        fun getVersionCode(): Int = if (currentWebOriginTrusted) BuildConfig.VERSION_CODE else 0
 
         @JavascriptInterface
         fun getUiRev(): Int =
-            getSharedPreferences("qyi_hot_prefs", MODE_PRIVATE).getInt("ui_rev", 0)
+            if (!currentWebOriginTrusted) 0
+            else getSharedPreferences("qyi_hot_prefs", MODE_PRIVATE).getInt("ui_rev", 0)
 
         @JavascriptInterface
         fun getRemoteConfig(): String =
-            getSharedPreferences("qyi_hot_prefs", MODE_PRIVATE).getString("remote_config", "{}") ?: "{}"
+            if (!currentWebOriginTrusted) "{}"
+            else (getSharedPreferences("qyi_hot_prefs", MODE_PRIVATE).getString("remote_config", "{}") ?: "{}")
 
         @JavascriptInterface
         fun checkUpdate() {
+            if (!currentWebOriginTrusted) return
             runOnUiThread { checkUpdateManually() }
         }
     }
@@ -110,9 +146,10 @@ class MainActivity : AppCompatActivity() {
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         settings.databaseEnabled = true
-        settings.allowFileAccess = true
+        settings.allowFileAccess = false
+        settings.allowContentAccess = true
         settings.cacheMode = WebSettings.LOAD_DEFAULT
-        settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
 
         webView.addJavascriptInterface(QyiJsBridge(), "QyiApp")
 
@@ -121,10 +158,20 @@ class MainActivity : AppCompatActivity() {
         cm.setAcceptThirdPartyCookies(webView, true)
 
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                currentWebOriginTrusted = isTrustedWebOrigin(url)
+                super.onPageStarted(view, url, favicon)
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                val url = request?.url?.toString() ?: return false
-                if (url.endsWith(".apk", ignoreCase = true)) {
-                    updater.startDownloadAndInstall("", url)
+                val uri = request?.url ?: return false
+                val path = (uri.path ?: "").lowercase()
+                if (path.endsWith(".apk")) {
+                    if (isTrustedApkUri(uri)) {
+                        updater.startDownloadAndInstall("", uri.toString())
+                    } else {
+                        Toast.makeText(this@MainActivity, "已拦截非官方来源安装包链接", Toast.LENGTH_LONG).show()
+                    }
                     return true
                 }
                 return false
@@ -231,14 +278,39 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private fun openHttpsWithRedirects(initialUrl: String, timeoutMs: Int = 6000): HttpURLConnection {
+        var currentUrl = initialUrl
+        var redirects = 0
+        while (redirects < 6) {
+            val u = URL(currentUrl)
+            if (!u.protocol.equals("https", ignoreCase = true)) {
+                throw SecurityException("拒绝非 HTTPS 明文连接: $currentUrl")
+            }
+            val conn = (u.openConnection() as HttpURLConnection).apply {
+                connectTimeout = timeoutMs
+                readTimeout = timeoutMs
+                instanceFollowRedirects = false
+                setRequestProperty("Cache-Control", "no-cache")
+                setRequestProperty("User-Agent", "QyiAndroid/${BuildConfig.VERSION_NAME}")
+            }
+            val code = conn.responseCode
+            if (code in listOf(301, 302, 303, 307, 308)) {
+                val loc = conn.getHeaderField("Location")
+                conn.disconnect()
+                if (loc.isNullOrBlank()) throw IllegalStateException("重定向目标为空")
+                currentUrl = URL(u, loc).toString()
+                redirects++
+            } else {
+                return conn
+            }
+        }
+        throw IllegalStateException("重定向次数超限")
+    }
+
     private fun isChatUrlAlive(chatUrl: String): Boolean {
         return try {
             val probe = chatUrl.trimEnd('/') + "/api/bootstrap"
-            val c = (URL(probe).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 3500
-                readTimeout = 3500
-                instanceFollowRedirects = true
-            }
+            val c = openHttpsWithRedirects(probe, timeoutMs = 3500)
             val code = c.responseCode
             c.disconnect()
             code in 200..399
@@ -253,11 +325,7 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, "正在检查新版本…", Toast.LENGTH_SHORT).show()
         thread {
             try {
-                val conn = (URL(statusUrl).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 6000
-                    readTimeout = 6000
-                    setRequestProperty("Cache-Control", "no-cache")
-                }
+                val conn = openHttpsWithRedirects(statusUrl, timeoutMs = 6000)
                 if (conn.responseCode == 200) {
                     val body = conn.inputStream.bufferedReader(Charsets.UTF_8).readText()
                     val j = JSONObject(body)
@@ -267,7 +335,7 @@ class MainActivity : AppCompatActivity() {
                     val updateApk = appendCacheBust(rawApk, remoteCode)
                     val updateNotice = j.optString("notice", "")
                     runOnUiThread {
-                        if (remoteCode > BuildConfig.VERSION_CODE && updateApk.startsWith("http")) {
+                        if (remoteCode > BuildConfig.VERSION_CODE && isTrustedApkUri(Uri.parse(updateApk))) {
                             updater.showUpdatePrompt(updateVer, updateApk, updateNotice)
                         } else {
                             Toast.makeText(
@@ -307,11 +375,7 @@ class MainActivity : AppCompatActivity() {
             var updateNotice = ""
             var shouldClearCache = false
             try {
-                val conn = (URL(statusUrl).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 6000
-                    readTimeout = 6000
-                    setRequestProperty("Cache-Control", "no-cache")
-                }
+                val conn = openHttpsWithRedirects(statusUrl, timeoutMs = 6000)
                 if (conn.responseCode == 200) {
                     val body = conn.inputStream.bufferedReader(Charsets.UTF_8).readText()
                     val j = JSONObject(body)
@@ -362,7 +426,7 @@ class MainActivity : AppCompatActivity() {
                     webView.clearCache(true)
                 }
                 webView.loadUrl(targetUrl)
-                if (updateVer.isNotEmpty() && updateApk.startsWith("http")) {
+                if (updateVer.isNotEmpty() && isTrustedApkUri(Uri.parse(updateApk))) {
                     updater.showUpdatePrompt(updateVer, updateApk, updateNotice)
                 }
             }

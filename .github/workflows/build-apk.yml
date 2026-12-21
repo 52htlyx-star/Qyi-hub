@@ -15,50 +15,96 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
+      - name: Verify signing secrets configured
+        env:
+          KS_B64: ${{ secrets.QYI_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.QYI_STORE_PASS }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::warning::尚未在 GitHub Secrets 中配置新签名证书 (QYI_KEYSTORE_B64 / QYI_STORE_PASS)。请按本地 preview_data/keys/github_secrets_to_add.txt 添加后点击 Re-run workflow。"
+            exit 0
+          fi
+
       - name: Checkout repository
+        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
+        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle
+        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
 
+      - name: Decode private signing keystore
+        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
+        env:
+          KS_B64: ${{ secrets.QYI_KEYSTORE_B64 }}
+        run: |
+          echo "$KS_B64" | base64 --decode > "$RUNNER_TEMP/qyi-app-release.jks"
+
       - name: Build Qyi APK
+        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
         working-directory: android
+        env:
+          QYI_STORE_FILE: ${{ runner.temp }}/qyi-app-release.jks
+          QYI_STORE_PASS: ${{ secrets.QYI_STORE_PASS }}
+          QYI_KEY_ALIAS: ${{ secrets.QYI_KEY_ALIAS }}
+          QYI_KEY_PASS: ${{ secrets.QYI_KEY_PASS }}
         run: gradle assembleRelease --no-daemon
 
+      - name: Shred temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/qyi-app-release.jks"
+
       - name: Rename APK
+        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
         run: cp android/app/build/outputs/apk/release/app-release.apk Qyi.apk
 
       - name: Upload Artifact
+        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: Qyi-APK
           path: Qyi.apk
 
       - name: Publish to GitHub Release (latest)
+        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: Qyi Android 客户端 (最新版)
-          body: "由 GitHub Actions 自动打包发布。直接下载 Qyi.apk 安装即可，无需重新打包即可自动同步最新对话地址与开放通知。"
+          body: "由 GitHub Actions 使用私有隔离签名自动打包发布。"
           files: Qyi.apk
           make_latest: true
 
-      - name: Sync Qyi.apk to studio site (docs/Qyi.apk)
+      - name: Sync Qyi.apk and version metadata to studio site
+        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
         run: |
           cp Qyi.apk docs/Qyi.apk
+          python3 - <<'PY'
+          import json, re, pathlib
+          g = pathlib.Path("android/app/build.gradle.kts").read_text(encoding="utf-8")
+          vc = int(re.search(r"versionCode\s*=\s*(\d+)", g).group(1))
+          vn = re.search(r'versionName\s*=\s*"([^"]+)"', g).group(1)
+          sf = pathlib.Path("docs/status.json")
+          d = json.loads(sf.read_text(encoding="utf-8"))
+          d["version_code"] = vc
+          d["latest_version"] = vn
+          d["apk_url"] = f"https://untitledcompany.studio/Qyi.apk?v={vc}"
+          sf.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/Qyi.apk
+          git add docs/Qyi.apk docs/status.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(release): sync Qyi.apk to docs/ for untitledcompany.studio"
+            git commit -m "chore(release): sync Qyi.apk and version metadata for untitledcompany.studio"
             git pull --rebase origin main
             git push origin HEAD:main
           fi

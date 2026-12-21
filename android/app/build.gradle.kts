@@ -11,8 +11,8 @@ android {
         applicationId = "com.qyi.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 9
-        versionName = "1.1.5"
+        versionCode = 10
+        versionName = "1.1.4_こいし"
 
         // 永久独立官网地址（Cloudflare HTTPS 全程加密）
         buildConfigField("String", "HUB_BASE_URL", "\"https://untitledcompany.studio\"")
@@ -24,10 +24,13 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("qyi-release.jks")
-            storePassword = System.getenv("QYI_STORE_PASS") ?: "qyi-untitled-2026"
-            keyAlias = System.getenv("QYI_KEY_ALIAS") ?: "qyi"
-            keyPassword = System.getenv("QYI_KEY_PASS") ?: "qyi-untitled-2026"
+            val ksPath = System.getenv("QYI_STORE_FILE")?.trim().orEmpty()
+            if (ksPath.isNotEmpty()) {
+                storeFile = file(ksPath)
+            }
+            storePassword = System.getenv("QYI_STORE_PASS") ?: ""
+            keyAlias = System.getenv("QYI_KEY_ALIAS") ?: ""
+            keyPassword = System.getenv("QYI_KEY_PASS") ?: ""
         }
     }
 

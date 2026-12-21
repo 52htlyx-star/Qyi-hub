@@ -1,20 +1,25 @@
-name: Build Qyi Admin Android APK
+name: Build Qyi Admin Android APK (Private Artifact Only)
 
 on:
-  push:
-    branches: [ main, master ]
-    paths:
-      - 'android-admin/**'
-      - '.github/workflows/build-admin-apk.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-admin-apk:
     runs-on: ubuntu-latest
     steps:
+      - name: Verify admin signing secrets configured
+        env:
+          KS_B64: ${{ secrets.QYI_ADMIN_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.QYI_ADMIN_STORE_PASS }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::尚未配置 QYI_ADMIN_KEYSTORE_B64 / QYI_ADMIN_STORE_PASS。请按本地 preview_data/keys/github_secrets_to_add.txt 添加后再手动运行。"
+            exit 1
+          fi
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -29,24 +34,31 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Decode private admin signing keystore
+        env:
+          KS_B64: ${{ secrets.QYI_ADMIN_KEYSTORE_B64 }}
+        run: |
+          echo "$KS_B64" | base64 --decode > "$RUNNER_TEMP/qyi-admin-release.jks"
+
       - name: Build Qyi Admin APK
         working-directory: android-admin
+        env:
+          QYI_ADMIN_STORE_FILE: ${{ runner.temp }}/qyi-admin-release.jks
+          QYI_ADMIN_STORE_PASS: ${{ secrets.QYI_ADMIN_STORE_PASS }}
+          QYI_ADMIN_KEY_ALIAS: ${{ secrets.QYI_ADMIN_KEY_ALIAS }}
+          QYI_ADMIN_KEY_PASS: ${{ secrets.QYI_ADMIN_KEY_PASS }}
         run: gradle assembleRelease --no-daemon
+
+      - name: Shred temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/qyi-admin-release.jks"
 
       - name: Rename Admin APK
         run: cp android-admin/app/build/outputs/apk/release/app-release.apk Qyi-Admin.apk
 
-      - name: Upload Artifact
+      - name: Upload Private Artifact (Owner Login Required)
         uses: actions/upload-artifact@v4
         with:
           name: Qyi-Admin-APK
           path: Qyi-Admin.apk
-
-      - name: Publish to GitHub Release (admin-latest)
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: admin-latest
-          name: Qyi Admin 管理端客户端 (仅站长自用)
-          body: "Qyi 户外远程管理客户端：支持从 5G/Tailscale 安全启停主机 Qyi、查看显存/温度/日志并同步官网公告。不放入公开官网下载区。"
-          files: Qyi-Admin.apk
-          prerelease: true
+          retention-days: 14
