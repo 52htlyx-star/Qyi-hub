@@ -98,6 +98,7 @@
 const $ = s => document.querySelector(s);
 if (matchMedia('(prefers-color-scheme:dark)').matches) $('#logo').src = './qyi_logo_dark.png';
 const isInApp = /;\s*wv\)/i.test(navigator.userAgent) || new URLSearchParams(location.search).get('app') === '1';
+const forceOffline = new URLSearchParams(location.search).get('offline') === '1';
 if (isInApp) {
   $('.sub').textContent = '手机客户端 · 实时同步主机状态';
   $('#btnApk').style.display = 'none';
@@ -108,7 +109,7 @@ async function loadStatus() {
   try {
     const r = await fetch('./status.json?t=' + Date.now(), { cache: 'no-store' });
     const d = await r.json();
-    const open = !!d.is_open && !!d.chat_url;
+    const open = !forceOffline && !!d.is_open && !!d.chat_url;
     if (isInApp && open) {
       location.replace(d.chat_url);
       return;

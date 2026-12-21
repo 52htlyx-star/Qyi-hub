@@ -12,6 +12,7 @@ import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -77,6 +78,21 @@ class MainActivity : AppCompatActivity() {
                 }
                 return false
             }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: WebResourceError?
+            ) {
+                if (request?.isForMainFrame == true) {
+                    val url = request.url?.toString() ?: ""
+                    val hubBase = BuildConfig.HUB_BASE_URL.trimEnd('/')
+                    if (!url.startsWith(hubBase)) {
+                        // 隧道失效或主机断线时，优雅回退至 Qyi 休息页，杜绝原生白屏报错
+                        view?.loadUrl("$hubBase/?app=1&offline=1")
+                    }
+                }
+            }
         }
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
@@ -127,11 +143,27 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private fun isChatUrlAlive(chatUrl: String): Boolean {
+        return try {
+            val probe = chatUrl.trimEnd('/') + "/api/bootstrap"
+            val c = (URL(probe).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 3500
+                readTimeout = 3500
+                instanceFollowRedirects = true
+            }
+            val code = c.responseCode
+            c.disconnect()
+            code in 200..399
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     private fun fetchStatusAndLoad() {
         val hubBase = BuildConfig.HUB_BASE_URL.trimEnd('/')
         val statusUrl = "$hubBase/status.json?t=${System.currentTimeMillis()}"
         thread {
-            var targetUrl = "$hubBase/"
+            var targetUrl = "$hubBase/?app=1"
             var updateVer = ""
             var updateApk = ""
             var updateNotice = ""
@@ -146,8 +178,10 @@ class MainActivity : AppCompatActivity() {
                     val j = JSONObject(body)
                     val isOpen = j.optBoolean("is_open", false)
                     val chatUrl = j.optString("chat_url", "").trim()
-                    if (isOpen && chatUrl.startsWith("http")) {
+                    if (isOpen && chatUrl.startsWith("http") && isChatUrlAlive(chatUrl)) {
                         targetUrl = chatUrl
+                    } else if (isOpen) {
+                        targetUrl = "$hubBase/?app=1&offline=1"
                     }
                     val remoteCode = j.optInt("version_code", 1)
                     if (remoteCode > BuildConfig.VERSION_CODE) {
