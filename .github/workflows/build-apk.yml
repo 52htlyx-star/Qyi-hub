@@ -50,3 +50,15 @@ jobs:
           body: "由 GitHub Actions 自动打包发布。直接下载 Qyi.apk 安装即可，无需重新打包即可自动同步最新对话地址与开放通知。"
           files: Qyi.apk
           make_latest: true
+
+      - name: Sync Qyi.apk to studio site (docs/Qyi.apk)
+        run: |
+          cp Qyi.apk docs/Qyi.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/Qyi.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): sync Qyi.apk to docs/ for untitledcompany.studio [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
