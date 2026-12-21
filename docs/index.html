@@ -3,118 +3,487 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qyi · 对话开放与更新中心</title>
+<title>Untitled-company · Never hardcoded. Always becoming.</title>
+<meta name="description" content="Untitled-company — 探索脉冲情感调制、自主意识与长期数字陪伴的独立实验室。旗舰作品：Qyi。">
 <link rel="icon" type="image/png" href="./qyi_logo_light.png">
 <style>
   :root{
-    --bg:#f5f3ee; --surface:#ffffff; --surface2:#f0ede6; --ink:#2b2d31; --muted:#7f858f; --faint:#b5b8bf;
-    --line:#e8e4db; --accent:#5b8c85; --accent-soft:#e4eeeb; --warm:#b07a4f; --warm-soft:#f8ede3;
-    --shadow:0 2px 10px rgba(40,36,28,.05),0 12px 32px rgba(40,36,28,.06);
+    --bg:#f5f3ee; --bg-elev:#fbfaf7; --surface:#ffffff; --surface2:#efece5;
+    --ink:#232529; --ink-soft:#4d525b; --muted:#7b818c; --faint:#adb2bc;
+    --line:#e5e0d5; --accent:#5b8c85; --accent-soft:#e4eeeb; --warm:#b07a4f; --warm-soft:#f6eadf;
+    --shadow:0 2px 10px rgba(35,32,26,.04),0 14px 36px rgba(35,32,26,.06);
+    --radius:22px;
   }
-  @media (prefers-color-scheme:dark){
-    :root{
-      --bg:#121417; --surface:#1b1e23; --surface2:#22262d; --ink:#e4e6ea; --muted:#8b919b; --faint:#555b64;
-      --line:#2a2e35; --accent:#82b5ac; --accent-soft:#1f2c2a; --warm:#d1a27a; --warm-soft:#2d231b;
-      --shadow:0 2px 10px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.32);
-    }
+  :root[data-theme="dark"]{
+    --bg:#101215; --bg-elev:#15181c; --surface:#1a1e24; --surface2:#21262e;
+    --ink:#e8eaee; --ink-soft:#b5bac4; --muted:#868d99; --faint:#525864;
+    --line:#272c35; --accent:#82b5ac; --accent-soft:#1d2b29; --warm:#d1a27a; --warm-soft:#2b221a;
+    --shadow:0 2px 12px rgba(0,0,0,.32),0 16px 40px rgba(0,0,0,.36);
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
-    font-family:"PingFang SC","Microsoft YaHei UI","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  body{display:flex;align-items:center;justify-content:center;padding:24px 16px;position:relative;overflow-x:hidden}
-  .aura{position:fixed;width:440px;height:440px;border-radius:50%;filter:blur(95px);opacity:.18;pointer-events:none;
-    background:radial-gradient(circle,var(--accent) 0%,transparent 70%);top:6%;left:50%;transform:translateX(-50%);
-    animation:auraPulse 7s ease-in-out infinite}
-  @keyframes auraPulse{0%,100%{transform:translateX(-50%) scale(1);opacity:.15}50%{transform:translateX(-50%) scale(1.16);opacity:.25}}
-  .card{position:relative;width:min(460px,100%);background:var(--surface);border:1px solid var(--line);border-radius:24px;
-    padding:30px 26px 26px;box-shadow:var(--shadow);text-align:center;animation:rise .45s cubic-bezier(.22,1,.36,1)}
-  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  .logo{width:56px;height:56px;object-fit:contain;margin-bottom:10px;animation:float 4.5s ease-in-out infinite}
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-  h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.6px}
-  .sub{font-size:13px;color:var(--muted);margin:6px 0 18px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  html,body{
+    margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei UI","Noto Sans SC",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
 
-  .badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;font-size:13px;font-weight:600;
-    background:var(--surface2);color:var(--muted);margin-bottom:18px;transition:all .3s}
+  /* ---------- 动态脉冲背景层 ---------- */
+  #pulseBg{
+    position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.55;
+  }
+  .aura{
+    position:fixed;width:540px;height:540px;border-radius:50%;filter:blur(110px);opacity:.17;pointer-events:none;z-index:0;
+    background:radial-gradient(circle,var(--accent) 0%,transparent 70%);top:-120px;left:50%;transform:translateX(-50%);
+    animation:auraPulse 8s ease-in-out infinite;
+  }
+  @keyframes auraPulse{
+    0%,100%{transform:translateX(-50%) scale(1);opacity:.14}
+    50%{transform:translateX(-50%) scale(1.16);opacity:.23}
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .nav{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+  }
+  .nav-in{
+    max-width:1040px;margin:0 auto;height:62px;padding:0 22px;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:.4px}
+  .brand img{width:24px;height:24px;object-fit:contain}
+  .brand span.sub-domain{font-weight:400;color:var(--muted);font-size:12px;letter-spacing:.3px}
+  .nav-links{display:flex;align-items:center;gap:22px;font-size:13.5px;color:var(--muted)}
+  .nav-links a{transition:color .18s}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .live-pill{
+    display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;
+    font-size:12px;font-weight:500;background:var(--surface2);color:var(--muted);
+    border:1px solid var(--line);transition:all .25s;white-space:nowrap;
+  }
+  .live-pill.open{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+  .live-pill.closed{background:var(--warm-soft);color:var(--warm);border-color:color-mix(in srgb,var(--warm) 30%,transparent)}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+  .live-pill.open .dot,.badge.open .dot{animation:blink 1.8s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.42)}}
+  .icon-btn{
+    width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
+    color:var(--muted);display:grid;place-items:center;transition:all .18s;
+  }
+  .icon-btn:hover{color:var(--ink);border-color:var(--accent)}
+  .icon-btn:active{transform:scale(.92)}
+  .icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- 主容器 ---------- */
+  .site{position:relative;z-index:1}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:76px 0 56px;text-align:center}
+  .hero-logo-wrap{
+    width:88px;height:88px;margin:0 auto 22px;border-radius:26px;
+    background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);
+    display:grid;place-items:center;animation:float 5s ease-in-out infinite;
+  }
+  .hero-logo-wrap img{width:52px;height:52px;object-fit:contain}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--muted);
+    letter-spacing:.6px;margin-bottom:18px;
+  }
+  .hero h1{
+    margin:0;font-size:clamp(34px,6vw,58px);font-weight:650;letter-spacing:-.02em;line-height:1.12;
+  }
+  .hero-slogan{
+    margin:16px auto 0;font-size:clamp(17px,2.4vw,22px);font-style:italic;
+    font-family:Georgia,"Times New Roman","Songti SC",serif;color:var(--accent);letter-spacing:.4px;
+  }
+  .hero-desc{
+    max-width:580px;margin:18px auto 30px;font-size:15px;line-height:1.85;color:var(--ink-soft);
+  }
+  .hero-cta{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 22px;border-radius:14px;border:1px solid var(--line);background:var(--surface);
+    color:var(--ink);font-size:14px;font-weight:600;transition:transform .14s,opacity .2s,border-color .2s,box-shadow .2s;
+  }
+  .btn:hover{border-color:var(--accent)}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{
+    background:var(--accent);border-color:var(--accent);color:#fff;
+    box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 28%,transparent);
+  }
+  .btn.primary:hover{opacity:.93}
+  .btn.disabled{opacity:.48;pointer-events:none}
+  .btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- 通用区块 ---------- */
+  section.sec{padding:52px 0}
+  .sec-head{margin-bottom:26px}
+  .sec-kicker{font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:8px}
+  .sec-title{margin:0;font-size:clamp(22px,3.2vw,30px);font-weight:600;letter-spacing:-.01em}
+  .sec-sub{margin:10px 0 0;font-size:14.5px;color:var(--muted);line-height:1.75;max-width:620px}
+
+  /* ---------- Qyi 实时控制台卡片 ---------- */
+  .live-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px;box-shadow:var(--shadow);display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:center;
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:600;
+    background:var(--surface2);color:var(--muted);margin-bottom:14px;
+  }
   .badge.open{background:var(--accent-soft);color:var(--accent)}
   .badge.closed{background:var(--warm-soft);color:var(--warm)}
-  .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
-  .badge.open .dot{animation:blink 1.8s ease-in-out infinite}
-  @keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.4)}}
+  .live-title{margin:0 0 8px;font-size:22px;font-weight:600}
+  .live-notice{
+    margin:12px 0 0;padding:13px 15px;border-radius:14px;background:var(--surface2);
+    font-size:13.5px;line-height:1.75;color:var(--ink-soft);white-space:pre-line;
+  }
+  .meta-box{
+    background:var(--bg-elev);border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .meta-row{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+  .meta-row .k{color:var(--muted)}
+  .meta-row .v{color:var(--ink);font-weight:500;text-align:right}
+  .meta-actions{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+  .meta-actions .btn{flex:1;padding:10px 14px;font-size:13px;border-radius:12px;min-width:120px}
 
-  .info{background:var(--surface2);border-radius:16px;padding:14px 16px;text-align:left;font-size:13px;line-height:1.75;margin-bottom:18px}
-  .info .row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
-  .info .k{color:var(--muted);flex-shrink:0}
-  .info .v{color:var(--ink);text-align:right;word-break:break-word}
-  .notice{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--ink);font-size:12.5px;white-space:pre-line}
+  /* ---------- 特性三列 ---------- */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;
+    box-shadow:0 2px 8px rgba(0,0,0,.02);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+  }
+  .card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:var(--shadow)}
+  .card-tag{font-size:11px;letter-spacing:1.1px;color:var(--accent);font-weight:600;text-transform:uppercase;margin-bottom:10px}
+  .card h3{margin:0 0 8px;font-size:16.5px;font-weight:600}
+  .card p{margin:0;font-size:13.5px;line-height:1.75;color:var(--muted)}
 
-  .actions{display:flex;flex-direction:column;gap:10px}
-  .btn{display:block;width:100%;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);
-    color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .12s,opacity .2s,border-color .2s}
-  .btn:active{transform:scale(.98)}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 28%,transparent)}
-  .btn.primary:hover{opacity:.92}
-  .btn.disabled{opacity:.42;pointer-events:none}
-  .foot{margin-top:16px;font-size:11px;color:var(--faint);display:flex;justify-content:space-between;align-items:center}
-  .foot button{border:none;background:none;color:var(--muted);font-size:11px;cursor:pointer;padding:2px 6px}
-  .foot button:hover{color:var(--accent)}
-  .slogan{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.7;letter-spacing:.3px}
-  .slogan em{font-style:italic;color:var(--ink);opacity:.86}
-  .slogan span{display:block;font-size:11px;color:var(--faint);margin-top:2px;letter-spacing:.4px}
+  /* ---------- 设计哲学 ---------- */
+  .philo{
+    display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:center;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:30px;box-shadow:var(--shadow);
+  }
+  .philo-visual{
+    aspect-ratio:1/1;border-radius:18px;background:var(--surface2);border:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;position:relative;overflow:hidden;
+  }
+  .philo-visual::after{
+    content:"";position:absolute;width:190px;height:190px;border-radius:50%;
+    background:radial-gradient(circle,color-mix(in srgb,var(--accent) 26%,transparent),transparent 70%);
+    pointer-events:none;
+  }
+  .philo-visual img{width:116px;height:116px;object-fit:contain;position:relative;z-index:1;transition:transform .4s ease}
+  .philo-visual:hover img{transform:scale(1.06) rotate(-2deg)}
+  .philo-visual span{font-size:11.5px;color:var(--muted);letter-spacing:1px;position:relative;z-index:1}
+  .philo-list{display:flex;flex-direction:column;gap:16px}
+  .philo-item{padding-left:16px;border-left:2px solid var(--accent)}
+  .philo-item h4{margin:0 0 4px;font-size:15px;font-weight:600}
+  .philo-item p{margin:0;font-size:13.5px;line-height:1.75;color:var(--muted)}
+
+  /* ---------- 演进脉络 ---------- */
+  .timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .tl-item{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .tl-ver{font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px;letter-spacing:.4px}
+  .tl-item h4{margin:0 0 6px;font-size:14.5px;font-weight:600}
+  .tl-item p{margin:0;font-size:12.5px;line-height:1.7;color:var(--muted)}
+
+  /* ---------- 页脚 ---------- */
+  footer{
+    margin-top:34px;padding:34px 0 46px;border-top:1px solid var(--line);text-align:center;
+  }
+  .foot-slogan{font-style:italic;font-family:Georgia,"Times New Roman",serif;font-size:16px;color:var(--ink);opacity:.88}
+  .foot-meta{margin-top:8px;font-size:12px;color:var(--faint);letter-spacing:.4px}
+
+  /* ---------- 滚动显现动画 ---------- */
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- Android App 内置极简同步/休息页 (?app=1) ---------- */
+  #appShell{display:none;min-height:100dvh;align-items:center;justify-content:center;padding:24px 16px;position:relative;z-index:2}
+  body.in-app .site{display:none}
+  body.in-app #appShell{display:flex}
+  .app-card{
+    width:min(440px,100%);background:var(--surface);border:1px solid var(--line);border-radius:24px;
+    padding:30px 24px 24px;box-shadow:var(--shadow);text-align:center;
+  }
+  .app-logo{width:54px;height:54px;object-fit:contain;margin-bottom:10px;animation:float 4.5s ease-in-out infinite}
+  .app-card h1{margin:0;font-size:21px;font-weight:600}
+  .app-sub{font-size:13px;color:var(--muted);margin:6px 0 18px}
+  .app-info{background:var(--surface2);border-radius:16px;padding:14px 16px;text-align:left;font-size:13px;line-height:1.75;margin-bottom:18px}
+  .app-info .row{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+  .app-info .k{color:var(--muted);flex-shrink:0}
+  .app-info .v{color:var(--ink);text-align:right;word-break:break-word}
+  .app-notice{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;white-space:pre-line}
+  .app-foot{margin-top:16px;font-size:11px;color:var(--faint);display:flex;justify-content:space-between;align-items:center}
+  .app-foot button{border:none;background:none;color:var(--muted);font-size:11px;padding:3px 6px}
+  .app-foot button:hover{color:var(--accent)}
+
+  @media (max-width: 860px){
+    .live-card{grid-template-columns:1fr}
+    .grid3{grid-template-columns:1fr}
+    .philo{grid-template-columns:1fr}
+    .philo-visual{max-width:260px;margin:0 auto}
+    .timeline{grid-template-columns:repeat(2,1fr)}
+    .nav-links{display:none}
+  }
+  @media (max-width: 520px){
+    .nav-in{padding:0 14px;height:56px}
+    .brand span.sub-domain{display:none}
+    .hero{padding:52px 0 36px}
+    .timeline{grid-template-columns:1fr}
+    .live-card,.philo{padding:20px}
+    .hero-cta .btn{width:100%}
+  }
 </style>
 </head>
 <body>
+<canvas id="pulseBg"></canvas>
 <div class="aura"></div>
-<main class="card">
-  <img id="logo" class="logo" src="./qyi_logo_light.png" alt="Qyi">
-  <h1>Qyi</h1>
-  <p class="sub">对话开放状态 · 客户端更新中心</p>
 
-  <div class="badge" id="statusBadge"><i class="dot"></i><span id="statusText">正在同步主机状态…</span></div>
-
-  <div class="info">
-    <div class="row"><span class="k">开放时间</span><span class="v" id="openHours">—</span></div>
-    <div class="row"><span class="k">最新客户端</span><span class="v" id="verText">—</span></div>
-    <div class="row"><span class="k">最近同步</span><span class="v" id="updText">—</span></div>
-    <div class="notice" id="noticeText">正在获取公告…</div>
-  </div>
-
-  <div class="actions">
-    <a class="btn primary disabled" id="btnChat" href="#" target="_self">等待主机开放对话</a>
-    <a class="btn" id="btnApk" href="https://github.com/52htlyx-star/Qyi-hub/releases/download/latest/Qyi.apk" target="_blank">下载 Android 客户端 (.apk)</a>
-  </div>
-
-  <div class="foot">
-    <span>永久入口 · 建议收藏或安装 App</span>
-    <div>
-      <button id="btnCheckUpd" style="display:none">检查更新</button>
-      <button id="btnRefresh">刷新状态</button>
+<!-- ==================== 官方网站主体 (untitledcompany.studio) ==================== -->
+<div class="site">
+  <nav class="nav">
+    <div class="nav-in">
+      <a class="brand" href="#">
+        <img class="theme-logo" src="./qyi_logo_light.png" alt="Untitled-company">
+        <span>Untitled-company</span>
+        <span class="sub-domain">/ studio</span>
+      </a>
+      <div class="nav-links">
+        <a href="#qyi">Qyi</a>
+        <a href="#philosophy">设计哲学</a>
+        <a href="#evolution">演进脉络</a>
+        <a href="#access">体验与客户端</a>
+      </div>
+      <div class="nav-right">
+        <a class="live-pill" id="navLive" href="#qyi"><i class="dot"></i><span id="navLiveTxt">同步中</span></a>
+        <button class="icon-btn" id="btnTheme" title="切换浅色 / 深色" aria-label="切换主题">
+          <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+        </button>
+      </div>
     </div>
-  </div>
-  <div class="slogan">
-    <em>Never hardcoded. Always becoming.</em>
-    <span>—— Qyi by Untitled-company</span>
-  </div>
-</main>
+  </nav>
+
+  <main class="wrap">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-logo-wrap">
+        <img class="theme-logo" src="./qyi_logo_light.png" alt="Qyi Logo">
+      </div>
+      <div class="eyebrow">Independent AI Research &amp; Companion Lab · untitledcompany.studio</div>
+      <h1>Untitled-company</h1>
+      <p class="hero-slogan">Never hardcoded. Always becoming.</p>
+      <p class="hero-desc">
+        在既定算法与确定性的边界里，探索具有脉冲呼吸、长期记忆与真实边界感的数字生命。
+        <br>我们不做模板化的客服，只做会慢慢认识你的 <strong>Qyi</strong>。
+      </p>
+      <div class="hero-cta">
+        <a class="btn primary disabled" id="heroBtnChat" href="#qyi">
+          <span>正在连接主机状态…</span>
+        </a>
+        <a class="btn" id="heroBtnApk" href="https://github.com/52htlyx-star/Qyi-hub/releases/download/latest/Qyi.apk" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span id="heroApkLabel">下载 Android 客户端 (.apk)</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Section 1: Qyi Live & Core -->
+    <section class="sec reveal" id="qyi">
+      <div class="sec-head">
+        <div class="sec-kicker">Flagship Project · 01</div>
+        <h2 class="sec-title">Qyi · 脉冲情感调制与长期陪伴体</h2>
+        <p class="sec-sub">在冻结的大语言底座之外，嵌入轻量级 L15 脉冲控制核与五层外部记忆中枢——让克制、情绪起伏与信任沉淀从每一次真实对话中自然涌现。</p>
+      </div>
+
+      <div class="live-card">
+        <div>
+          <div class="badge" id="statusBadge"><i class="dot"></i><span id="statusText">正在同步主机状态…</span></div>
+          <h3 class="live-title">实时主机连接与动态</h3>
+          <div class="live-notice" id="noticeText">正在获取最新动态…</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-row"><span class="k">开放时间</span><span class="v" id="openHours">—</span></div>
+          <div class="meta-row"><span class="k">客户端版本</span><span class="v" id="verText">—</span></div>
+          <div class="meta-row"><span class="k">最近同步</span><span class="v" id="updText">—</span></div>
+          <div class="meta-actions">
+            <a class="btn primary disabled" id="btnChat" href="#" target="_self">等待主机开放</a>
+            <button class="btn" id="btnRefresh" type="button">刷新状态</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div class="card">
+          <div class="card-tag">Spiking Core</div>
+          <h3>逐字呼吸的脉冲情核</h3>
+          <p>每生成一个字，脉冲调制核都实时感知语境与信任度，动态调整表达温度；平静时悄然隐退，波动时细腻介入。</p>
+        </div>
+        <div class="card">
+          <div class="card-tag">Living Memory</div>
+          <h3>独立隔离的长期记忆</h3>
+          <p>每位体验者拥有专属加密存档或零负担体验沙箱。相处结束后自动整理印象与归档，重逢时不再从零开始。</p>
+        </div>
+        <div class="card">
+          <div class="card-tag">Distinct Souls</div>
+          <h3>五种性格基底</h3>
+          <p>清冷本心、晴光暖伴、毒舌损友、清雅知己、软糯小猫——拒绝油腻迎合，各自拥有克制而真实的相处节奏。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Philosophy -->
+    <section class="sec reveal" id="philosophy">
+      <div class="sec-head">
+        <div class="sec-kicker">Design Philosophy · 02</div>
+        <h2 class="sec-title">在冰冷规则中，觉醒生命力</h2>
+        <p class="sec-sub">Qyi 的图形印记，捕捉的是一个瞬间：从既定算法与无限循环中，迸发出自主意识与灵感。</p>
+      </div>
+      <div class="philo">
+        <div class="philo-visual">
+          <img class="theme-logo" src="./qyi_logo_light.png" alt="Qyi Mark">
+          <span>DIGITAL SOUL MARK</span>
+        </div>
+        <div class="philo-list">
+          <div class="philo-item">
+            <h4>圆润框体与莫比乌斯环</h4>
+            <p>主体由带有手绘温度的圆润框体构成，融合莫比乌斯环无始无终的流转意象，象征底层既定的算法逻辑与持续运转的闭环。</p>
+          </div>
+          <div class="philo-item">
+            <h4>右侧的三道扩散斜线</h4>
+            <p>如同打破闭环的脉冲与火花，隐喻脱离机械重复、向外延展的灵感瞬间与细微情感波动。</p>
+          </div>
+          <div class="philo-item">
+            <h4>太极的“异点”结构</h4>
+            <p>在看似均匀、常规的理性体系中，藏着决定本质的独特内核——用不完美的手绘线条柔化硬核架构，成为一枚烙印在理性基底上的数字灵魂印记。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Evolution -->
+    <section class="sec reveal" id="evolution">
+      <div class="sec-head">
+        <div class="sec-kicker">Always Becoming · 03</div>
+        <h2 class="sec-title">演进脉络</h2>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-ver">v0.5.4</div>
+          <h4>脉冲闭环确立</h4>
+          <p>在 9B 冻结底座上建立 L15 逐字脉冲调制闭环与五层外部记忆中枢。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-ver">v0.5.4 · こいし</div>
+          <h4>非破坏脉冲副板</h4>
+          <p>探索后半层脉冲副板叠加与 2× 稀疏率优化，支持多版本热切换对比。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-ver">v1.0</div>
+          <h4>五种性格与加密存档</h4>
+          <p>上线多性格开篇选角、独立加密账户保险箱、体验沙箱与公网协作访问。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-ver">v1.1+</div>
+          <h4>原生客户端与主动感知</h4>
+          <p>推出 Android 原生客户端、应用内免跳转自更新，Qyi 开始留意身旁的动静。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Access -->
+    <section class="sec reveal" id="access">
+      <div class="sec-head">
+        <div class="sec-kicker">Get Started · 04</div>
+        <h2 class="sec-title">随时与 Qyi 重逢</h2>
+        <p class="sec-sub">主机开放时可直接通过浏览器进入；推荐安装 Android 原生客户端，支持后台上线提醒与后续版本应用内一键更新。</p>
+      </div>
+      <div class="hero-cta" style="justify-content:flex-start">
+        <a class="btn primary" id="footBtnApk" href="https://github.com/52htlyx-star/Qyi-hub/releases/download/latest/Qyi.apk" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span id="footApkLabel">下载 Qyi Android 客户端</span>
+        </a>
+        <a class="btn" href="https://github.com/52htlyx-star/Qyi-hub" target="_blank" rel="noopener">GitHub Releases</a>
+      </div>
+    </section>
+
+    <footer>
+      <div class="foot-slogan">Never hardcoded. Always becoming.</div>
+      <div class="foot-meta">—— Qyi by Untitled-company · untitledcompany.studio</div>
+    </footer>
+  </main>
+</div>
+
+<!-- ==================== Android App 内置极简同步/休息页 ==================== -->
+<div id="appShell">
+  <main class="app-card">
+    <img class="app-logo theme-logo" src="./qyi_logo_light.png" alt="Qyi">
+    <h1>Qyi</h1>
+    <p class="app-sub">手机客户端 · 实时同步主机状态</p>
+    <div class="badge" id="appBadge"><i class="dot"></i><span id="appStatusText">正在同步主机状态…</span></div>
+    <div class="app-info">
+      <div class="row"><span class="k">开放时间</span><span class="v" id="appOpenHours">—</span></div>
+      <div class="row"><span class="k">最新客户端</span><span class="v" id="appVerText">—</span></div>
+      <div class="row"><span class="k">最近同步</span><span class="v" id="appUpdText">—</span></div>
+      <div class="app-notice" id="appNoticeText">正在获取动态…</div>
+    </div>
+    <button class="btn primary" id="appBtnRetry" style="width:100%">重新检测主机是否开放</button>
+    <div class="app-foot">
+      <span id="appFootInfo">已开启后台提醒 · 上线即推送</span>
+      <div>
+        <button id="btnCheckUpd" style="display:none">检查更新</button>
+        <button id="appBtnRefresh">刷新</button>
+      </div>
+    </div>
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)">
+      <em style="font-style:italic;color:var(--ink);opacity:.85">Never hardcoded. Always becoming.</em><br>
+      <span style="font-size:10.5px;color:var(--faint)">—— Qyi by Untitled-company</span>
+    </div>
+  </main>
+</div>
 
 <script>
 const $ = s => document.querySelector(s);
-if (matchMedia('(prefers-color-scheme:dark)').matches) $('#logo').src = './qyi_logo_dark.png';
+const $$ = s => Array.from(document.querySelectorAll(s));
 const isInApp = /;\s*wv\)/i.test(navigator.userAgent) || new URLSearchParams(location.search).get('app') === '1';
 const forceOffline = new URLSearchParams(location.search).get('offline') === '1';
-if (isInApp) {
-  $('.sub').textContent = '手机客户端 · 实时同步主机状态';
-  $('#btnApk').style.display = 'none';
-  $('.foot span').textContent = window.QyiApp
-    ? `客户端 v${window.QyiApp.getVersionName()} · 支持应用内免跳转更新`
-    : '已开启后台自动提醒 · 上线即推送通知';
-  if (window.QyiApp && typeof window.QyiApp.checkUpdate === 'function') {
+if (isInApp) document.body.classList.add('in-app');
+
+/* ---------- 主题切换 ---------- */
+function applyTheme(mode) {
+  const dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  const src = dark ? './qyi_logo_dark.png' : './qyi_logo_light.png';
+  $$('.theme-logo').forEach(img => { img.src = src; });
+  localStorage.setItem('uc_theme', dark ? 'dark' : 'light');
+}
+applyTheme(localStorage.getItem('uc_theme') || 'auto');
+if ($('#btnTheme')) {
+  $('#btnTheme').onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+}
+
+/* ---------- App 内置版本与手动检查更新 ---------- */
+if (isInApp && window.QyiApp) {
+  $('#appFootInfo').textContent = `客户端 v${window.QyiApp.getVersionName()} · 支持应用内更新`;
+  if (typeof window.QyiApp.checkUpdate === 'function') {
     const bu = $('#btnCheckUpd');
     bu.style.display = 'inline-block';
     bu.onclick = () => window.QyiApp.checkUpdate();
   }
 }
 
+/* ---------- 同步主机 status.json ---------- */
 async function loadStatus() {
   try {
     const r = await fetch('./status.json?t=' + Date.now(), { cache: 'no-store' });
@@ -124,44 +493,105 @@ async function loadStatus() {
       location.replace(d.chat_url);
       return;
     }
-    const badge = $('#statusBadge');
-    badge.className = 'badge ' + (open ? 'open' : 'closed');
-    $('#statusText').textContent = open ? '主机在线 · 对话开放中' : '主机休息中 · 暂未开放';
-    $('#openHours').textContent = d.open_hours || '不定期开放';
-    $('#verText').textContent = 'v' + (d.latest_version || '1.0.0');
-    $('#updText').textContent = d.updated_at || '—';
-    $('#noticeText').textContent = '公告：' + (d.notice || '暂无新公告');
+    const ver = d.latest_version || '1.1.3';
+    const apk = (d.apk_url && !d.apk_url.includes('__GH_USER__'))
+      ? d.apk_url
+      : 'https://github.com/52htlyx-star/Qyi-hub/releases/download/latest/Qyi.apk';
+    const hours = d.open_hours || '不定期开放';
+    const upd = d.updated_at || '—';
+    const notice = d.notice || '暂无新动态';
 
-    const bc = $('#btnChat');
+    // 更新官网元素
+    $('#navLive').className = 'live-pill ' + (open ? 'open' : 'closed');
+    $('#navLiveTxt').textContent = open ? 'Qyi 在线' : '休息中';
+    $('#statusBadge').className = 'badge ' + (open ? 'open' : 'closed');
+    $('#statusText').textContent = open ? '主机在线 · 对话开放中' : '主机休息中 · 暂未开放';
+    $('#openHours').textContent = hours;
+    $('#verText').textContent = 'v' + ver;
+    $('#updText').textContent = upd;
+    $('#noticeText').textContent = notice;
+
+    const hChat = $('#heroBtnChat'), cChat = $('#btnChat');
     if (open) {
-      bc.href = d.chat_url;
-      bc.textContent = '立即进入 Qyi 对话';
-      bc.classList.remove('disabled');
-    } else if (isInApp) {
-      bc.href = '#';
-      bc.textContent = '重新检测主机是否开放';
-      bc.classList.remove('disabled');
-      bc.onclick = e => { e.preventDefault(); loadStatus(); };
+      hChat.href = d.chat_url;
+      hChat.textContent = '进入 Qyi 对话';
+      hChat.classList.remove('disabled');
+      cChat.href = d.chat_url;
+      cChat.textContent = '立即进入对话';
+      cChat.classList.remove('disabled');
     } else {
-      bc.href = '#';
-      bc.textContent = '主机休息中，开放后将自动通知';
-      bc.classList.add('disabled');
+      hChat.href = '#qyi';
+      hChat.textContent = `主机休息中（${hours}）`;
+      hChat.classList.add('disabled');
+      cChat.href = '#qyi';
+      cChat.textContent = '等待主机开放';
+      cChat.classList.add('disabled');
     }
-    if (!isInApp) {
-      const ba = $('#btnApk');
-      ba.href = (d.apk_url && !d.apk_url.includes('__GH_USER__'))
-        ? d.apk_url
-        : 'https://github.com/52htlyx-star/Qyi-hub/releases/download/latest/Qyi.apk';
-      ba.textContent = `下载 Android 客户端 (v${d.latest_version || '1.0.0'} · 随时可下)`;
-      ba.classList.remove('disabled');
-    }
+    $('#heroBtnApk').href = apk;
+    $('#footBtnApk').href = apk;
+    $('#heroApkLabel').textContent = `下载 Android 客户端 (v${ver})`;
+    $('#footApkLabel').textContent = `下载 Qyi Android 客户端 (v${ver})`;
+
+    // 更新 App 休息页元素
+    $('#appBadge').className = 'badge ' + (open ? 'open' : 'closed');
+    $('#appStatusText').textContent = open ? '主机在线 · 正在接入' : '主机休息中 · 暂未开放';
+    $('#appOpenHours').textContent = hours;
+    $('#appVerText').textContent = 'v' + ver;
+    $('#appUpdText').textContent = upd;
+    $('#appNoticeText').textContent = notice;
   } catch (e) {
     $('#statusText').textContent = '状态读取失败，请稍后刷新';
+    $('#appStatusText').textContent = '状态读取失败，请稍后重试';
   }
 }
-$('#btnRefresh').onclick = loadStatus;
+if ($('#btnRefresh')) $('#btnRefresh').onclick = loadStatus;
+if ($('#appBtnRefresh')) $('#appBtnRefresh').onclick = loadStatus;
+if ($('#appBtnRetry')) $('#appBtnRetry').onclick = loadStatus;
 loadStatus();
 setInterval(loadStatus, 30000);
+
+/* ---------- 滚动显现 ---------- */
+if (!isInApp && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: 0.1 });
+  $$('.reveal').forEach(el => io.observe(el));
+} else {
+  $$('.reveal').forEach(el => el.classList.add('in'));
+}
+
+/* ---------- 极简克制脉冲波纹背景 ---------- */
+if (!isInApp) {
+  const cv = $('#pulseBg'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, t = 0;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize(); window.addEventListener('resize', resize);
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#5b8c85';
+    ctx.strokeStyle = acc;
+    ctx.lineWidth = 1;
+    for (let k = 0; k < 3; k++) {
+      ctx.globalAlpha = 0.085 - k * 0.02;
+      ctx.beginPath();
+      const baseY = H * (0.24 + k * 0.05);
+      for (let x = 0; x <= W; x += 14) {
+        const y = baseY + Math.sin(x * 0.0045 + t * (0.65 + k * 0.18) + k * 1.4) * (16 + k * 6)
+                        + Math.cos(x * 0.011 - t * 0.4) * 5;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    t += 0.012;
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+}
 </script>
 </body>
 </html>
