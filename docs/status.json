@@ -2,14 +2,15 @@
   "is_open": true,
   "chat_url": "https://qyi.untitledcompany.studio",
   "open_hours": "18:10--23:10",
-  "notice": "Qyi 似乎比从前更懂你的节奏，也更少说重复的话了。\n热更新 1.1.5-レイム：全新两级弧形悬浮侧栏（一级右缘弧形图标条 + 二级磨砂分组功能卡），支持两段式左右滑动与按面板精细感知，无需重装即刻生效。",
-  "latest_version": "1.1.5-レイム",
+  "notice": "Qyi 似乎比从前更懂你的节奏，也更少说重复的话了。\n本次安全升级更换了全新私有签名证书：若当前为旧版 v1.1.5，请先卸载旧 App 再安装本包（仅此一次，云端存档保留；此后所有界面更新均自动无感热更新，客户端更新亦可直接覆盖）。\n已同步热更新 UI 1.1.5-レイム（两级弧形侧边栏）。",
+  "latest_version": "1.1.5-コイシ",
+  "ui_version": "1.1.5-レイム",
   "version_code": 10,
   "ui_rev": 3,
-  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=10_3",
+  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=10",
   "config": {
     "presence_enabled": true,
     "fallback_hub": "https://qyi-hub.pages.dev"
   },
-  "updated_at": "2026-12-22 09:18"
+  "updated_at": "2026-12-22 09:37"
 }
