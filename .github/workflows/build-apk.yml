@@ -92,14 +92,16 @@ jobs:
         run: |
           cp Qyi.apk docs/Qyi.apk
           python3 - <<'PY'
-          import json, re, pathlib
+          import hashlib, json, re, pathlib
           g = pathlib.Path("android/app/build.gradle.kts").read_text(encoding="utf-8")
           vc = int(re.search(r"versionCode\s*=\s*(\d+)", g).group(1))
           vn = re.search(r'versionName\s*=\s*"([^"]+)"', g).group(1)
+          sha = hashlib.sha256(pathlib.Path("docs/Qyi.apk").read_bytes()).hexdigest()
           sf = pathlib.Path("docs/status.json")
           d = json.loads(sf.read_text(encoding="utf-8"))
           d["version_code"] = vc
           d["latest_version"] = vn
+          d["apk_sha256"] = sha
           d["apk_url"] = f"https://untitledcompany.studio/Qyi.apk?v={vc}"
           sf.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY

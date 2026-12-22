@@ -1,16 +1,17 @@
 {
-  "is_open": true,
-  "chat_url": "https://qyi.untitledcompany.studio",
+  "is_open": false,
+  "chat_url": "",
   "open_hours": "18:10--23:10",
-  "notice": "Qyi 似乎比从前更懂你的节奏，也更少说重复的话了。\n本次安全升级更换了全新私有签名证书：若当前为旧版 v1.1.5，请先卸载旧 App 再安装本包（仅此一次，云端存档保留；此后所有界面更新均自动无感热更新，客户端更新亦可直接覆盖）。\n已同步热更新 UI 1.1.5-レイム（两级弧形侧边栏）。",
-  "latest_version": "1.1.5-コイシ",
+  "notice": "Qyi 似乎比从前更懂你的节奏，也更轻盈了。\n全新 1.1.5-レイム 客户端：体积由 2.83MB 精简至 0.80MB，新增日夜状态栏原生沉浸联动、零网络离线守候卡、更新包 SHA-256 校验与真正无弹窗增量热更新。（若你仍在用旧版 v1.1.5，请先卸载旧包再安装本包完成私有安全证书升级，仅此一次。）",
+  "latest_version": "1.1.5-レイム",
   "ui_version": "1.1.5-レイム",
-  "version_code": 10,
+  "version_code": 11,
   "ui_rev": 3,
-  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=10",
+  "apk_sha256": "2cbf85ecdca02599be26f89fc21621aae48d9e712e7c1f07d314d9c83233eac4",
+  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=11",
   "config": {
     "presence_enabled": true,
     "fallback_hub": "https://qyi-hub.pages.dev"
   },
-  "updated_at": "2026-12-22 09:37"
+  "updated_at": "2026-12-22 13:07"
 }

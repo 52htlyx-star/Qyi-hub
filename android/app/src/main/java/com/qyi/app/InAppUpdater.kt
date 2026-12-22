@@ -2,6 +2,7 @@ package com.qyi.app
 
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -19,15 +20,17 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 /**
- * 原生应用内自更新器：
- * - 在 App 内部流式下载 APK 并实时展示进度条、已下载体积与网速
- * - 自动跟随 GitHub Releases 多跳重定向
- * - 下载完成后直接通过 FileProvider 拉起系统安装器（Android 8.0+ 自动引导授权并在返回后无缝续装）
+ * 原生应用内自更新器（增强版）：
+ * - 应用内流式下载 APK，实时展示进度条、已下载体积与网速
+ * - 流式计算并校验 SHA-256 完整性（若服务端提供 apk_sha256），杜绝残包与篡改包
+ * - 安装前预检新旧包签名一致性：若遇旧泄露证书过渡期签名变更，提前给出友好中文指引
+ * - Android 8.0+ 自动引导开启安装权限并在返回后无缝续装
  */
 class InAppUpdater(
     private val activity: AppCompatActivity,
@@ -50,25 +53,30 @@ class InAppUpdater(
         }
     }
 
-    fun showUpdatePrompt(version: String, apkUrl: String, notice: String) {
+    fun showUpdatePrompt(version: String, apkUrl: String, notice: String, expectedSha256: String = "") {
         if (activity.isFinishing || activity.isDestroyed) return
         val verLabel = if (version.startsWith("v", ignoreCase = true)) version else "v$version"
         val msg = buildString {
             append(if (notice.isNotBlank()) notice.trim() else "已有新版 Qyi 客户端可供更新。")
-            append("\n\n当前版本：v${BuildConfig.VERSION_NAME}")
-            append("\n最新版本：$verLabel")
+            append("\n\n当前客户端：v${BuildConfig.VERSION_NAME}")
+            append("\n最新客户端：$verLabel")
         }
         AlertDialog.Builder(activity)
-            .setTitle("发现 Qyi 新版本 $verLabel")
+            .setTitle("发现 Qyi 客户端更新 $verLabel")
             .setMessage(msg)
             .setPositiveButton("应用内立即更新") { _, _ ->
-                startDownloadAndInstall(version, apkUrl, notice)
+                startDownloadAndInstall(version, apkUrl, notice, expectedSha256)
             }
             .setNegativeButton("稍后", null)
             .show()
     }
 
-    fun startDownloadAndInstall(version: String, apkUrl: String, notice: String = "") {
+    fun startDownloadAndInstall(
+        version: String,
+        apkUrl: String,
+        notice: String = "",
+        expectedSha256: String = ""
+    ) {
         if (!isDownloading.compareAndSet(false, true)) {
             Toast.makeText(activity, "正在下载更新包，请稍候…", Toast.LENGTH_SHORT).show()
             return
@@ -157,6 +165,7 @@ class InAppUpdater(
                     conn.contentLength.toLong()
                 }
 
+                val digest = MessageDigest.getInstance("SHA-256")
                 val startTime = System.currentTimeMillis()
                 var downloaded = 0L
                 var lastUiUpdate = 0L
@@ -172,6 +181,7 @@ class InAppUpdater(
                             val read = input.read(buffer)
                             if (read == -1) break
                             output.write(buffer, 0, read)
+                            digest.update(buffer, 0, read)
                             downloaded += read
 
                             val now = System.currentTimeMillis()
@@ -217,15 +227,29 @@ class InAppUpdater(
                 if (tmpFile.length() < 100 * 1024L) {
                     throw IllegalStateException("安装包体积异常（仅 ${tmpFile.length()} 字节）")
                 }
+
+                val cleanExpected = expectedSha256.trim().lowercase(Locale.US)
+                if (cleanExpected.length == 64) {
+                    val actualHex = digest.digest().joinToString("") { "%02x".format(it) }
+                    if (actualHex != cleanExpected) {
+                        throw SecurityException("安装包 SHA-256 校验未通过，可能网络缓存未刷新，请稍后重试")
+                    }
+                }
+
                 if (!tmpFile.renameTo(finalFile)) {
                     tmpFile.copyTo(finalFile, overwrite = true)
                     tmpFile.delete()
                 }
 
+                val sigConflict = hasSignatureConflict(finalFile)
                 isDownloading.set(false)
                 activity.runOnUiThread {
                     dialog.dismiss()
-                    installApkOrRequestPermission(finalFile)
+                    if (sigConflict) {
+                        showSignatureMigrationDialog(apkUrl)
+                    } else {
+                        installApkOrRequestPermission(finalFile)
+                    }
                 }
             } catch (e: InterruptedException) {
                 tmpFile.delete()
@@ -245,7 +269,7 @@ class InAppUpdater(
                             .setTitle("更新下载失败")
                             .setMessage("原因：$reason\n\n你可以点击重试，或改用系统浏览器下载。")
                             .setPositiveButton("重试下载") { _, _ ->
-                                startDownloadAndInstall(version, apkUrl, notice)
+                                startDownloadAndInstall(version, apkUrl, notice, expectedSha256)
                             }
                             .setNeutralButton("浏览器下载") { _, _ ->
                                 try {
@@ -261,11 +285,65 @@ class InAppUpdater(
         }
     }
 
+    @Suppress("DEPRECATION")
+    private fun hasSignatureConflict(apkFile: File): Boolean {
+        return try {
+            val pm = activity.packageManager
+            val curHashes: Set<String>
+            val archiveHashes: Set<String>
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val curInfo = pm.getPackageInfo(activity.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+                val archInfo = pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES)
+                    ?: return false
+                val curSigners = curInfo.signingInfo?.apkContentsSigners ?: return false
+                val archSigners = archInfo.signingInfo?.apkContentsSigners ?: return false
+                curHashes = curSigners.map { sha256Hex(it.toByteArray()) }.toSet()
+                archiveHashes = archSigners.map { sha256Hex(it.toByteArray()) }.toSet()
+            } else {
+                val curInfo = pm.getPackageInfo(activity.packageName, PackageManager.GET_SIGNATURES)
+                val archInfo = pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNATURES)
+                    ?: return false
+                val curSigs = curInfo.signatures ?: return false
+                val archSigs = archInfo.signatures ?: return false
+                curHashes = curSigs.map { sha256Hex(it.toByteArray()) }.toSet()
+                archiveHashes = archSigs.map { sha256Hex(it.toByteArray()) }.toSet()
+            }
+            curHashes.isNotEmpty() && archiveHashes.isNotEmpty() && curHashes != archiveHashes
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun sha256Hex(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    private fun showSignatureMigrationDialog(apkUrl: String) {
+        if (activity.isFinishing || activity.isDestroyed) return
+        AlertDialog.Builder(activity)
+            .setTitle("需先卸载旧版完成安全证书升级")
+            .setMessage(
+                "检测到当前安装的是旧证书版本，而新版本已启用全新的私有隔离安全签名。\n\n" +
+                "受 Android 系统安全限制，请先用浏览器下载新版安装包、卸载桌面旧版 Qyi 后再安装（仅此一次，云端账号存档完全保留，此后均可应用内直接覆盖更新）。"
+            )
+            .setPositiveButton("去官网下载新版") { _, _ ->
+                try {
+                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)))
+                } catch (_: Exception) {
+                }
+            }
+            .setNegativeButton("知道了", null)
+            .show()
+    }
+
     private fun openConnectionWithRedirects(initialUrl: String): HttpURLConnection {
         var currentUrl = initialUrl
         var redirects = 0
         while (redirects < 8) {
-            val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+            val u = URL(currentUrl)
+            if (!u.protocol.equals("https", ignoreCase = true)) {
+                throw SecurityException("拒绝非 HTTPS 明文下载连接")
+            }
+            val conn = (u.openConnection() as HttpURLConnection).apply {
                 connectTimeout = 12000
                 readTimeout = 20000
                 instanceFollowRedirects = false
@@ -286,7 +364,7 @@ class InAppUpdater(
                 if (loc.isNullOrBlank()) {
                     throw IllegalStateException("重定向地址为空")
                 }
-                currentUrl = URL(URL(currentUrl), loc).toString()
+                currentUrl = URL(u, loc).toString()
                 redirects++
             } else {
                 return conn
@@ -302,7 +380,7 @@ class InAppUpdater(
             pendingApkFile = apkFile
             AlertDialog.Builder(activity)
                 .setTitle("需要开启应用内安装权限")
-                .setMessage("新版本安装包已下载完成！\n\n请在接下来的系统页面中开启「允许来自此来源的应用」，开启后返回 Qyi 即可自动继续安装。")
+                .setMessage("新版本安装包已下载并校验完成！\n\n请在接下来的系统页面中开启「允许来自此来源的应用」，开启后返回 Qyi 即可自动继续安装。")
                 .setCancelable(false)
                 .setPositiveButton("前往开启") { _, _ ->
                     val intent = Intent(

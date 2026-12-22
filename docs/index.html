@@ -467,6 +467,7 @@ function applyTheme(mode) {
   const src = dark ? './qyi_logo_dark.png' : './qyi_logo_light.png';
   $$('.theme-logo').forEach(img => { img.src = src; });
   localStorage.setItem('uc_theme', dark ? 'dark' : 'light');
+  try { if (window.QyiApp && typeof window.QyiApp.syncTheme === 'function') window.QyiApp.syncTheme(dark); } catch {}
 }
 applyTheme(localStorage.getItem('uc_theme') || 'auto');
 if ($('#btnTheme')) {

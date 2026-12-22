@@ -11,8 +11,8 @@ android {
         applicationId = "com.qyi.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 10
-        versionName = "1.1.5-コイシ"
+        versionCode = 11
+        versionName = "1.1.5-レイム"
 
         // 永久独立官网地址（Cloudflare HTTPS 全程加密）
         buildConfigField("String", "HUB_BASE_URL", "\"https://untitledcompany.studio\"")
@@ -36,7 +36,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("release")
         }
     }

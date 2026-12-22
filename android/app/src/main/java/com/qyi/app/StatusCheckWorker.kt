@@ -54,17 +54,18 @@ class StatusCheckWorker(appContext: Context, params: WorkerParameters) : Worker(
             val conn = openHttpsWithRedirects(statusUrl)
             if (conn.responseCode != 200) return Result.retry()
             val body = conn.inputStream.bufferedReader(Charsets.UTF_8).readText()
+            conn.disconnect()
             val j = JSONObject(body)
 
             val isOpen = j.optBoolean("is_open", false)
             val openHours = j.optString("open_hours", "")
+            val remoteCode = j.optInt("version_code", BuildConfig.VERSION_CODE)
             val ver = j.optString("latest_version", "")
             val notice = j.optString("notice", "")
 
             val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val wasOpen = prefs.getBoolean("was_open", false)
-            val lastVer = prefs.getString("last_ver", "") ?: ""
-            val lastNotice = prefs.getString("last_notice", "") ?: ""
+            val lastCode = prefs.getInt("last_code", BuildConfig.VERSION_CODE)
 
             if (isOpen && !wasOpen) {
                 notifyUser(
@@ -73,16 +74,14 @@ class StatusCheckWorker(appContext: Context, params: WorkerParameters) : Worker(
                     text = if (openHours.isNotEmpty()) "当前开放中（$openHours），点击立即进入对话。" else "主机已开启对话，点击立即进入。"
                 )
             }
-            if ((ver.isNotEmpty() && lastVer.isNotEmpty() && ver != lastVer) ||
-                (notice.isNotEmpty() && lastNotice.isNotEmpty() && notice != lastNotice)
-            ) {
+            if (remoteCode > BuildConfig.VERSION_CODE && remoteCode > lastCode) {
                 notifyUser(
                     id = 1002,
-                    title = if (ver != lastVer && ver.isNotEmpty()) "Qyi 有新版本 v$ver" else "Qyi 新公告",
-                    text = if (notice.isNotEmpty()) notice else "点击查看最新更新内容。"
+                    title = if (ver.isNotEmpty()) "Qyi 有新客户端 v$ver" else "Qyi 客户端更新",
+                    text = if (notice.isNotEmpty()) notice else "点击打开应用即可一键内更新。"
                 )
             }
-            saveSnapshot(applicationContext, isOpen, ver, notice)
+            saveSnapshot(applicationContext, isOpen, remoteCode, notice)
             Result.success()
         } catch (_: Exception) {
             Result.retry()
@@ -123,10 +122,10 @@ class StatusCheckWorker(appContext: Context, params: WorkerParameters) : Worker(
         private const val PREFS = "qyi_status_prefs"
         private const val CHANNEL_ID = "qyi_updates"
 
-        fun saveSnapshot(ctx: Context, isOpen: Boolean, ver: String, notice: String) {
+        fun saveSnapshot(ctx: Context, isOpen: Boolean, versionCode: Int, notice: String) {
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putBoolean("was_open", isOpen)
-                .putString("last_ver", ver)
+                .putInt("last_code", versionCode)
                 .putString("last_notice", notice)
                 .apply()
         }
