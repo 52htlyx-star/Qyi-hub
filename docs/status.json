@@ -2,16 +2,16 @@
   "is_open": true,
   "chat_url": "https://qyi.untitledcompany.studio",
   "open_hours": "21：00-24：00",
-  "notice": "Qyi 似乎比从前更懂你的节奏，也更轻盈了。\n全新 1.1.5-レイム 客户端：体积由 2.83MB 精简至 0.80MB，新增日夜状态栏原生沉浸联动、零网络离线守候卡、更新包 SHA-256 校验与真正无弹窗增量热更新。（若你仍在用旧版 v1.1.5，请先卸载旧包再安装本包完成私有安全证书升级，仅此一次。）",
-  "latest_version": "1.1.5-レイム",
-  "ui_version": "1.1.5-レイム",
-  "version_code": 11,
-  "ui_rev": 3,
-  "apk_sha256": "2cbf85ecdca02599be26f89fc21621aae48d9e712e7c1f07d314d9c83233eac4",
-  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=11",
+  "notice": "Qyi 似乎更能觉察你的去向与停顿了。\n客户端同步升级至 1.1.5-alpha-マリサ：新增可选系统前台应用名感知（严格隐私脱敏，仅知纯应用名），并下发 ui_rev=4 增量热更新优化切屏返回与侧边栏停留感知。",
+  "latest_version": "1.1.5-alpha-マリサ",
+  "ui_version": "1.1.5-alpha-マリサ",
+  "version_code": 12,
+  "ui_rev": 4,
+  "apk_sha256": "615c9756eee56e09265fcfb8c027359b851db2853aa49aefda0f0658deab8553",
+  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=12_4",
   "config": {
     "presence_enabled": true,
     "fallback_hub": "https://qyi-hub.pages.dev"
   },
-  "updated_at": "2026-12-22 20:59"
+  "updated_at": "2026-12-22 23:52"
 }

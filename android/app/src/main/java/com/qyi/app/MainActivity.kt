@@ -2,6 +2,10 @@ package com.qyi.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.AppOpsManager
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -592,12 +596,64 @@ class MainActivity : AppCompatActivity() {
             pausedAtMs = 0L
             if (showingOfflineFallback && awaySec >= 10L) {
                 fetchStatusAndLoad()
-            } else if (!showingOfflineFallback && awaySec >= 20L) {
+            } else if (!showingOfflineFallback && awaySec >= 10L) {
+                val appLabel = queryLastForegroundAppName(pausedAtMsCopy = System.currentTimeMillis() - awaySec * 1000L)
+                val safeJson = JSONObject.quote(appLabel)
                 webView.evaluateJavascript(
-                    "window.onAppReturnFromBackground && window.onAppReturnFromBackground($awaySec);",
+                    "window.onAppReturnFromBackground && window.onAppReturnFromBackground($awaySec, $safeJson);",
                     null
                 )
             }
         }
+    }
+
+    /** 仅在用户自愿开启系统「使用情况访问权限」时读取最近切出的纯应用名称，严格屏蔽金融/密码/系统设置。 */
+    private fun queryLastForegroundAppName(pausedAtMsCopy: Long): String {
+        return try {
+            val appOps = getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager ?: return ""
+            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), packageName)
+            } else {
+                @Suppress("DEPRECATION")
+                appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), packageName)
+            }
+            if (mode != AppOpsManager.MODE_ALLOWED) return ""
+            val usm = getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return ""
+            val now = System.currentTimeMillis()
+            val start = maxOf(pausedAtMsCopy - 2000L, now - 600_000L)
+            val events = usm.queryEvents(start, now)
+            val ev = UsageEvents.Event()
+            var lastPkg = ""
+            while (events.hasNextEvent()) {
+                events.getNextEvent(ev)
+                if (ev.eventType == UsageEvents.Event.ACTIVITY_RESUMED && !ev.packageName.isNullOrBlank()) {
+                    val p = ev.packageName
+                    if (p != packageName && !isIgnoredOrSensitivePackage(p)) {
+                        lastPkg = p
+                    }
+                }
+            }
+            if (lastPkg.isBlank()) return ""
+            val ai = packageManager.getApplicationInfo(lastPkg, 0)
+            val label = packageManager.getApplicationLabel(ai)?.toString()?.trim().orEmpty()
+            if (label.isBlank() || isSensitiveLabel(label)) "" else label.take(18)
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    private fun isIgnoredOrSensitivePackage(pkg: String): Boolean {
+        val p = pkg.lowercase()
+        val blocked = listOf(
+            "launcher", "systemui", "permissioncontroller", "settings", "packageinstaller",
+            "bank", "alipay", "eg.android.alipaygphone", "unionpay", "wallet", "pay",
+            "keepass", "bitwarden", "1password", "authenticator", "incognito"
+        )
+        return blocked.any { p.contains(it) }
+    }
+
+    private fun isSensitiveLabel(label: String): Boolean {
+        val l = label.lowercase()
+        return listOf("银行", "支付", "钱包", "密码", "验证", "设置", "网银", "bank", "pay", "wallet", "password").any { l.contains(it) }
     }
 }
