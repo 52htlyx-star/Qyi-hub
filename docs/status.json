@@ -2,14 +2,14 @@
   "is_open": true,
   "chat_url": "https://qyi.untitledcompany.studio",
   "open_hours": "18:10--23:10",
-  "notice": "Qyi 似乎比从前更记得远处的细节了。\n热更新 1.1.5-コイシ：顶栏极简瘦身，操作功能收纳进右侧滑出栏（支持从右往左滑手势呼出），无需重装即可生效。",
-  "latest_version": "1.1.5-コイシ",
+  "notice": "Qyi 似乎比从前更懂你的节奏，也更少说重复的话了。\n热更新 1.1.5-レイム：全新两级弧形悬浮侧栏（一级右缘弧形图标条 + 二级磨砂分组功能卡），支持两段式左右滑动与按面板精细感知，无需重装即刻生效。",
+  "latest_version": "1.1.5-レイム",
   "version_code": 10,
-  "ui_rev": 2,
-  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=10_2",
+  "ui_rev": 3,
+  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=10_3",
   "config": {
     "presence_enabled": true,
     "fallback_hub": "https://qyi-hub.pages.dev"
   },
-  "updated_at": "2026-12-22 09:09"
+  "updated_at": "2026-12-22 09:18"
 }
