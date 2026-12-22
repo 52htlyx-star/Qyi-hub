@@ -1,7 +1,7 @@
 {
-  "is_open": false,
-  "chat_url": "",
-  "open_hours": "18:10--23:10",
+  "is_open": true,
+  "chat_url": "https://qyi.untitledcompany.studio",
+  "open_hours": "21：00-24：00",
   "notice": "Qyi 似乎比从前更懂你的节奏，也更轻盈了。\n全新 1.1.5-レイム 客户端：体积由 2.83MB 精简至 0.80MB，新增日夜状态栏原生沉浸联动、零网络离线守候卡、更新包 SHA-256 校验与真正无弹窗增量热更新。（若你仍在用旧版 v1.1.5，请先卸载旧包再安装本包完成私有安全证书升级，仅此一次。）",
   "latest_version": "1.1.5-レイム",
   "ui_version": "1.1.5-レイム",
@@ -13,5 +13,5 @@
     "presence_enabled": true,
     "fallback_hub": "https://qyi-hub.pages.dev"
   },
-  "updated_at": "2026-12-22 13:07"
+  "updated_at": "2026-12-22 20:59"
 }
