@@ -1,6 +1,7 @@
 import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
-import { window } from '@kit.WindowKit';
+import { window } from '@kit.ArkUI';
 import { webview } from '@kit.ArkWeb';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 export default class EntryAbility extends UIAbility {
   onCreate(_want: Want, _launchParam: AbilityConstant.LaunchParam): void {
@@ -18,12 +19,12 @@ export default class EntryAbility extends UIAbility {
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
-    windowStage.loadContent('pages/Index', (err) => {
+    windowStage.loadContent('pages/Index', (err: BusinessError) => {
       if (err.code) {
         return;
       }
       try {
-        const mainWin = windowStage.getMainWindowSync();
+        const mainWin: window.Window = windowStage.getMainWindowSync();
         const isDark = AppStorage.get<boolean>('qyi_is_dark') ?? false;
         const bg = isDark ? '#121417' : '#F5F3EE';
         const fg = isDark ? '#E4E6EA' : '#2B2D31';

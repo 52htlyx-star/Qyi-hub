@@ -2,7 +2,7 @@ import { webview } from '@kit.ArkWeb';
 import { http } from '@kit.NetworkKit';
 import { preferences } from '@kit.ArkData';
 import { picker } from '@kit.CoreFileKit';
-import { promptAction, window } from '@kit.ArkUI';
+import { window } from '@kit.ArkUI';
 import { common, Want } from '@kit.AbilityKit';
 
 const HUB_BASE_URL: string = 'https://untitledcompany.studio';
@@ -27,9 +27,9 @@ interface StatusPayload {
  * 前端两级弧形侧栏、日夜状态栏沉浸切换、热更新读取无需改一行 JS 代码即可在纯血鸿蒙无缝运行。
  */
 class QyiJsBridge {
-  private host: IndexPageHost;
+  private host: HostCallbacks;
 
-  constructor(host: IndexPageHost) {
+  constructor(host: HostCallbacks) {
     this.host = host;
   }
 
@@ -75,19 +75,37 @@ class QyiJsBridge {
   }
 }
 
-interface IndexPageHost {
-  isOriginTrusted(): boolean;
-  getCachedUiRev(): number;
-  getCachedUiVersion(): string;
-  getCachedRemoteConfig(): string;
-  applyThemeFromWeb(isDark: boolean): void;
-  checkUpdateManually(): void;
-  reconnectNow(): void;
+class HostCallbacks {
+  isOriginTrusted: () => boolean;
+  getCachedUiRev: () => number;
+  getCachedUiVersion: () => string;
+  getCachedRemoteConfig: () => string;
+  applyThemeFromWeb: (isDark: boolean) => void;
+  checkUpdateManually: () => void;
+  reconnectNow: () => void;
+
+  constructor(
+    isOriginTrusted: () => boolean,
+    getCachedUiRev: () => number,
+    getCachedUiVersion: () => string,
+    getCachedRemoteConfig: () => string,
+    applyThemeFromWeb: (isDark: boolean) => void,
+    checkUpdateManually: () => void,
+    reconnectNow: () => void
+  ) {
+    this.isOriginTrusted = isOriginTrusted;
+    this.getCachedUiRev = getCachedUiRev;
+    this.getCachedUiVersion = getCachedUiVersion;
+    this.getCachedRemoteConfig = getCachedRemoteConfig;
+    this.applyThemeFromWeb = applyThemeFromWeb;
+    this.checkUpdateManually = checkUpdateManually;
+    this.reconnectNow = reconnectNow;
+  }
 }
 
 @Entry
 @Component
-struct Index implements IndexPageHost {
+struct Index {
   @StorageLink('qyi_is_dark') @Watch('onSystemThemeChanged') isDark: boolean = false;
   @State viewState: 'splash' | 'web' | 'offline' = 'splash';
   @State currentUrl: string = `${HUB_BASE_URL}/?app=1`;
@@ -98,7 +116,15 @@ struct Index implements IndexPageHost {
   @State cachedRemoteConfig: string = '{}';
 
   private controller: webview.WebviewController = new webview.WebviewController();
-  private jsBridge: QyiJsBridge = new QyiJsBridge(this);
+  private jsBridge: QyiJsBridge = new QyiJsBridge(new HostCallbacks(
+    (): boolean => this.trustedOrigin,
+    (): number => this.cachedUiRev,
+    (): string => this.cachedUiVersion,
+    (): string => this.cachedRemoteConfig,
+    (dark: boolean): void => this.applyThemeFromWeb(dark),
+    (): void => { this.checkUpdateManually(); },
+    (): void => this.reconnectNow()
+  ));
   private trustedOrigin: boolean = true;
   private shouldClearWebCache: boolean = false;
   private webMounted: boolean = false;
@@ -175,8 +201,19 @@ struct Index implements IndexPageHost {
       host === 'qyi-hub.pages.dev';
   }
 
+  private hostCtx(): common.UIAbilityContext {
+    return this.getUIContext().getHostContext() as common.UIAbilityContext;
+  }
+
+  private toast(msg: string, dur: number = 1800): void {
+    try {
+      this.getUIContext().getPromptAction().showToast({ message: msg, duration: dur });
+    } catch (_) {
+    }
+  }
+
   private updateSystemBarColors(dark: boolean): void {
-    const ctx = getContext(this) as common.UIAbilityContext;
+    const ctx = this.hostCtx();
     const bg = dark ? '#121417' : '#F5F3EE';
     const fg = dark ? '#E4E6EA' : '#2B2D31';
     window.getLastWindow(ctx).then((win) => {
@@ -192,7 +229,7 @@ struct Index implements IndexPageHost {
 
   private async initPrefsAndConnect(): Promise<void> {
     try {
-      const ctx = getContext(this) as common.UIAbilityContext;
+      const ctx = this.hostCtx();
       this.prefs = await preferences.getPreferences(ctx, PREFS_NAME);
       this.cachedUiRev = Number(await this.prefs.get('ui_rev', 0));
       this.cachedUiVersion = String(await this.prefs.get('ui_version', ''));
@@ -294,10 +331,10 @@ struct Index implements IndexPageHost {
   }
 
   async checkUpdateManually(): Promise<void> {
-    promptAction.showToast({ message: '正在检查版本状态…', duration: 1500 });
+    this.toast('正在检查版本状态…', 1500);
     const raw = await this.httpGetString(`${HUB_BASE_URL}/status.json?t=${Date.now()}`, 5500);
     if (!raw) {
-      promptAction.showToast({ message: '网络连接异常，请稍后再试', duration: 2000 });
+      this.toast('网络连接异常，请稍后再试', 2000);
       return;
     }
     try {
@@ -305,7 +342,7 @@ struct Index implements IndexPageHost {
       const remoteCode = Number(st.version_code ?? APP_VERSION_CODE);
       const latestVer = String(st.latest_version ?? APP_VERSION_NAME);
       if (remoteCode > APP_VERSION_CODE) {
-        AlertDialog.show({
+        this.getUIContext().showAlertDialog({
           title: `发现 Qyi 新版本 v${latestVer}`,
           message: `${st.notice ?? '已有新版客户端发布。'}\n\n纯血鸿蒙端请通过华为应用市场开放式测试链接或官网更新通道升级。`,
           primaryButton: {
@@ -315,7 +352,7 @@ struct Index implements IndexPageHost {
           secondaryButton: {
             value: '打开官网',
             action: () => {
-              const ctx = getContext(this) as common.UIAbilityContext;
+              const ctx = this.hostCtx();
               const want: Want = { action: 'ohos.want.action.viewData', uri: HUB_BASE_URL };
               ctx.startAbility(want).catch(() => {});
             }
@@ -323,13 +360,10 @@ struct Index implements IndexPageHost {
         });
       } else {
         const uiExtra = this.cachedUiVersion ? `（热更新 UI：${this.cachedUiVersion}）` : '';
-        promptAction.showToast({
-          message: `当前已是最新鸿蒙客户端 v${APP_VERSION_NAME}${uiExtra}`,
-          duration: 2200
-        });
+        this.toast(`当前已是最新鸿蒙客户端 v${APP_VERSION_NAME}${uiExtra}`, 2200);
       }
     } catch (_) {
-      promptAction.showToast({ message: '版本信息解析失败', duration: 1800 });
+      this.toast('版本信息解析失败', 1800);
     }
   }
 
@@ -362,12 +396,12 @@ struct Index implements IndexPageHost {
   private confirmDoubleBackExit(): boolean {
     const now = Date.now();
     if (now - this.lastBackMs < 2000) {
-      const ctx = getContext(this) as common.UIAbilityContext;
+      const ctx = this.hostCtx();
       ctx.terminateSelf().catch(() => {});
       return true;
     }
     this.lastBackMs = now;
-    promptAction.showToast({ message: '再按一次退出 Qyi', duration: 1600 });
+    this.toast('再按一次退出 Qyi', 1600);
     return true;
   }
 
