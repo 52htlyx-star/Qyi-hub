@@ -1,6 +1,6 @@
 {
-  "is_open": false,
-  "chat_url": "",
+  "is_open": true,
+  "chat_url": "https://qyi.untitledcompany.studio",
   "open_hours": "18:10--23:10",
   "notice": "Qyi 似乎比从前更记得远处的细节了。\n热更新 1.1.5-コイシ：顶栏极简瘦身，操作功能收纳进右侧滑出栏（支持从右往左滑手势呼出），无需重装即可生效。",
   "latest_version": "1.1.5-コイシ",
@@ -11,5 +11,5 @@
     "presence_enabled": true,
     "fallback_hub": "https://qyi-hub.pages.dev"
   },
-  "updated_at": "2026-12-21 21:52"
+  "updated_at": "2026-12-22 08:49"
 }
