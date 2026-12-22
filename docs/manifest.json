@@ -1,0 +1,24 @@
+{
+  "name": "Qyi · Untitled-company",
+  "short_name": "Qyi",
+  "description": "Never hardcoded. Always becoming. —— Qyi by Untitled-company",
+  "start_url": "./?app=1",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f3ee",
+  "theme_color": "#f5f3ee",
+  "icons": [
+    {
+      "src": "./qyi_icon_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./qyi_icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

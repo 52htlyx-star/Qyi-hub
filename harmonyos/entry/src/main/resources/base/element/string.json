@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Qyi — Never hardcoded. Always becoming."
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Qyi 数字陪伴客户端"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Qyi"
+    }
+  ]
+}
