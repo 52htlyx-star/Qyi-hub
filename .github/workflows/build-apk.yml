@@ -16,41 +16,44 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Verify signing secrets configured
+        id: check_secrets
         env:
           KS_B64: ${{ secrets.QYI_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.QYI_STORE_PASS }}
         run: |
           if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
             echo "::warning::尚未在 GitHub Secrets 中配置新签名证书 (QYI_KEYSTORE_B64 / QYI_STORE_PASS)。请按本地 preview_data/keys/github_secrets_to_add.txt 添加后点击 Re-run workflow。"
-            exit 0
+            echo "has_secrets=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_secrets=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Checkout repository
-        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
+        if: steps.check_secrets.outputs.has_secrets == 'true'
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
+        if: steps.check_secrets.outputs.has_secrets == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle
-        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
+        if: steps.check_secrets.outputs.has_secrets == 'true'
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
 
       - name: Decode private signing keystore
-        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
+        if: steps.check_secrets.outputs.has_secrets == 'true'
         env:
           KS_B64: ${{ secrets.QYI_KEYSTORE_B64 }}
         run: |
           echo "$KS_B64" | base64 --decode > "$RUNNER_TEMP/qyi-app-release.jks"
 
       - name: Build Qyi APK
-        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
+        if: steps.check_secrets.outputs.has_secrets == 'true'
         working-directory: android
         env:
           QYI_STORE_FILE: ${{ runner.temp }}/qyi-app-release.jks
@@ -64,18 +67,18 @@ jobs:
         run: rm -f "$RUNNER_TEMP/qyi-app-release.jks"
 
       - name: Rename APK
-        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
+        if: steps.check_secrets.outputs.has_secrets == 'true'
         run: cp android/app/build/outputs/apk/release/app-release.apk Qyi.apk
 
       - name: Upload Artifact
-        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
+        if: steps.check_secrets.outputs.has_secrets == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Qyi-APK
           path: Qyi.apk
 
       - name: Publish to GitHub Release (latest)
-        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
+        if: steps.check_secrets.outputs.has_secrets == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
@@ -85,7 +88,7 @@ jobs:
           make_latest: true
 
       - name: Sync Qyi.apk and version metadata to studio site
-        if: ${{ secrets.QYI_KEYSTORE_B64 != '' }}
+        if: steps.check_secrets.outputs.has_secrets == 'true'
         run: |
           cp Qyi.apk docs/Qyi.apk
           python3 - <<'PY'

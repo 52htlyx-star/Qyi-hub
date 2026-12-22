@@ -12,7 +12,7 @@ android {
         minSdk = 24
         targetSdk = 34
         versionCode = 10
-        versionName = "1.1.4_こいし"
+        versionName = "1.1.5-コイシ"
 
         // 永久独立官网地址（Cloudflare HTTPS 全程加密）
         buildConfigField("String", "HUB_BASE_URL", "\"https://untitledcompany.studio\"")
