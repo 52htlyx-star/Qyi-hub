@@ -262,11 +262,11 @@
   .xmas-bulb::before{content:"";position:absolute;top:-3px;left:1.5px;width:4px;height:3px;border-radius:1px;background:color-mix(in srgb,var(--ink) 55%,transparent)}
   @keyframes twinkle{0%{opacity:.38;transform:scale(.9) rotate(-3deg)}100%{opacity:.98;transform:scale(1.12) rotate(3deg)}}
   .logo-hat-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center}
-  .santa-hat{position:absolute;top:-14px;left:-10px;width:36px;height:36px;pointer-events:none;transform-origin:75% 75%;
-    transform:rotate(-18deg);filter:drop-shadow(0 2px 4px rgba(0,0,0,.18));animation:hatBob 4.2s ease-in-out infinite;z-index:3}
-  .santa-hat.sm{top:-9px;left:-6px;width:20px;height:20px}
-  .santa-hat.lg{top:-22px;left:-14px;width:54px;height:54px}
-  @keyframes hatBob{0%,100%{transform:rotate(-18deg) translateY(0)}50%{transform:rotate(-13deg) translateY(-2px)}}
+  .santa-hat{position:absolute;top:-15px;left:42%;width:38px;height:34px;pointer-events:none;transform-origin:50% 85%;
+    transform:translateX(-50%) rotate(-8deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));animation:hatBob 4.2s ease-in-out infinite;z-index:3}
+  .santa-hat.sm{top:-8px;left:42%;width:19px;height:17px}
+  .santa-hat.lg{top:-26px;left:42%;width:72px;height:64px}
+  @keyframes hatBob{0%,100%{transform:translateX(-50%) rotate(-8deg) translateY(0)}50%{transform:translateX(-50%) rotate(-4deg) translateY(-1.5px)}}
   .xmas-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:11.5px;font-weight:500;
     background:linear-gradient(135deg,rgba(200,70,70,.12),rgba(91,140,133,.14));color:#b84545;
     border:1px solid rgba(200,70,70,.24);margin-bottom:12px;letter-spacing:.4px}
@@ -281,7 +281,7 @@
 <canvas id="pulseBg"></canvas>
 <canvas id="xmasSnowCanvas"></canvas>
 <div class="xmas-garland" id="xmasGarland" aria-hidden="true"></div>
-<button class="snow-hint" id="btnSnowToggle" type="button" title="滑动底部积雪可扫雪，点击可开关雪景">❄️ 圣诞雪景 · 划雪互动</button>
+<button class="snow-hint" id="btnSnowToggle" type="button" aria-label="雪景">❄️</button>
 <div class="aura"></div>
 
 <!-- ==================== 官方网站主体 (untitledcompany.studio) ==================== -->
@@ -723,7 +723,7 @@ if (!isInApp) {
   const cv = $('#xmasSnowCanvas');
   if (!cv) return;
   const ctx = cv.getContext('2d');
-  let W = 0, H = 0, dpr = 1, binW = 6, bins = new Float32Array(1), maxDrift = 56;
+  let W = 0, H = 0, dpr = 1, binW = 6, bins = new Float32Array(1), maxDrift = 72;
   let flakes = [], bursts = [];
   let ptr = { x: -999, y: -999, vx: 0, vy: 0, active: false };
   let snowOn = localStorage.getItem('qyi_xmas_snow') !== '0';
@@ -731,7 +731,7 @@ if (!isInApp) {
   function syncSnowBtn() {
     document.body.classList.toggle('snow-off', !snowOn);
     const btn = $('#btnSnowToggle');
-    if (btn) btn.textContent = snowOn ? '❄️ 圣诞雪景 · 划雪互动' : '❄️ 开启圣诞雪景';
+    if (btn) btn.style.opacity = snowOn ? '0.92' : '0.42';
   }
   syncSnowBtn();
   if ($('#btnSnowToggle')) {
@@ -755,7 +755,7 @@ if (!isInApp) {
       next[i] = bins.length > 2 ? Math.max(baseHill * 0.5, bins[oldIdx]) : baseHill;
     }
     bins = next;
-    const targetCount = Math.min(115, Math.max(55, Math.floor(W * 0.095)));
+    const targetCount = Math.min(150, Math.max(80, Math.floor(W * 0.13)));
     while (flakes.length < targetCount) flakes.push(mkFlake(true));
     if (flakes.length > targetCount) flakes.length = targetCount;
   }
@@ -767,7 +767,7 @@ if (!isInApp) {
       y: randY ? Math.random() * (H || 800) : (-10 - Math.random() * 40),
       r,
       vx: (Math.random() - 0.5) * 0.45,
-      vy: 0.45 + r * 0.28 + Math.random() * 0.35,
+      vy: 0.72 + r * 0.36 + Math.random() * 0.45,
       phase: Math.random() * Math.PI * 2,
       spin: (Math.random() - 0.5) * 0.03,
       angle: Math.random() * Math.PI,
@@ -885,12 +885,14 @@ if (!isInApp) {
       const bi = Math.max(0, Math.min(bins.length - 1, Math.floor(f.x / binW)));
       const groundY = H - bins[bi];
       if (f.y >= groundY) {
-        // 落雪自然堆积并向相邻列轻微滑落平滑
+        // 落雪快速自然堆积并向相邻列平滑铺开
         if (bins[bi] < maxDrift) {
-          const add = f.r * 0.24;
+          const add = f.r * 0.78;
           bins[bi] = Math.min(maxDrift, bins[bi] + add);
-          if (bi > 0) bins[bi - 1] = Math.min(maxDrift, bins[bi - 1] + add * 0.35);
-          if (bi + 1 < bins.length) bins[bi + 1] = Math.min(maxDrift, bins[bi + 1] + add * 0.35);
+          if (bi > 0) bins[bi - 1] = Math.min(maxDrift, bins[bi - 1] + add * 0.55);
+          if (bi + 1 < bins.length) bins[bi + 1] = Math.min(maxDrift, bins[bi + 1] + add * 0.55);
+          if (bi > 1) bins[bi - 2] = Math.min(maxDrift, bins[bi - 2] + add * 0.25);
+          if (bi + 2 < bins.length) bins[bi + 2] = Math.min(maxDrift, bins[bi + 2] + add * 0.25);
         }
         flakes[i] = mkFlake(false);
         continue;
