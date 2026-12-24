@@ -11,8 +11,8 @@ android {
         applicationId = "com.qyi.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 12
-        versionName = "1.1.5-alpha-マリサ"
+        versionCode = 13
+        versionName = "1.1.6"
 
         // 永久独立官网地址（Cloudflare HTTPS 全程加密）
         buildConfigField("String", "HUB_BASE_URL", "\"https://untitledcompany.studio\"")
