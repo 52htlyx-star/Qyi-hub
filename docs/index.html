@@ -251,10 +251,37 @@
     .live-card,.philo{padding:20px}
     .hero-cta .btn{width:100%}
   }
+
+  /* ---------- 圣诞节限定：Qyi Logo 圣诞帽 + 顶部星光灯串 + 可互动飘雪积雪 ---------- */
+  #xmasSnowCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35;transition:opacity .4s ease}
+  body.snow-off #xmasSnowCanvas,body.snow-off .xmas-garland{opacity:0;pointer-events:none}
+  .xmas-garland{position:fixed;top:0;left:0;right:0;height:26px;pointer-events:none;z-index:25;display:flex;justify-content:space-around;align-items:flex-start;overflow:hidden;transition:opacity .4s}
+  .xmas-garland::before{content:"";position:absolute;top:-10px;left:-2%;right:-2%;height:20px;border-bottom:1.5px solid color-mix(in srgb,var(--accent) 34%,var(--line));border-radius:50%}
+  .xmas-bulb{position:relative;width:7px;height:10px;border-radius:50% 50% 55% 55%;margin-top:6px;background:var(--bcol,#f4c76b);
+    box-shadow:0 0 8px 2px var(--bcol,#f4c76b);animation:twinkle var(--td,2.6s) ease-in-out var(--tl,0s) infinite alternate}
+  .xmas-bulb::before{content:"";position:absolute;top:-3px;left:1.5px;width:4px;height:3px;border-radius:1px;background:color-mix(in srgb,var(--ink) 55%,transparent)}
+  @keyframes twinkle{0%{opacity:.38;transform:scale(.9) rotate(-3deg)}100%{opacity:.98;transform:scale(1.12) rotate(3deg)}}
+  .logo-hat-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center}
+  .santa-hat{position:absolute;top:-14px;left:-10px;width:36px;height:36px;pointer-events:none;transform-origin:75% 75%;
+    transform:rotate(-18deg);filter:drop-shadow(0 2px 4px rgba(0,0,0,.18));animation:hatBob 4.2s ease-in-out infinite;z-index:3}
+  .santa-hat.sm{top:-9px;left:-6px;width:20px;height:20px}
+  .santa-hat.lg{top:-22px;left:-14px;width:54px;height:54px}
+  @keyframes hatBob{0%,100%{transform:rotate(-18deg) translateY(0)}50%{transform:rotate(-13deg) translateY(-2px)}}
+  .xmas-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:11.5px;font-weight:500;
+    background:linear-gradient(135deg,rgba(200,70,70,.12),rgba(91,140,133,.14));color:#b84545;
+    border:1px solid rgba(200,70,70,.24);margin-bottom:12px;letter-spacing:.4px}
+  :root[data-theme="dark"] .xmas-pill{color:#f09090;border-color:rgba(240,144,144,.28);background:rgba(200,70,70,.16)}
+  .snow-hint{position:fixed;right:14px;bottom:14px;z-index:36;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 84%,transparent);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:11.5px;
+    cursor:pointer;box-shadow:var(--shadow);transition:all .18s;display:inline-flex;align-items:center;gap:5px}
+  .snow-hint:hover{border-color:var(--accent);color:var(--accent)}
 </style>
 </head>
 <body>
 <canvas id="pulseBg"></canvas>
+<canvas id="xmasSnowCanvas"></canvas>
+<div class="xmas-garland" id="xmasGarland" aria-hidden="true"></div>
+<button class="snow-hint" id="btnSnowToggle" type="button" title="滑动底部积雪可扫雪，点击可开关雪景">❄️ 圣诞雪景 · 划雪互动</button>
 <div class="aura"></div>
 
 <!-- ==================== 官方网站主体 (untitledcompany.studio) ==================== -->
@@ -262,7 +289,10 @@
   <nav class="nav">
     <div class="nav-in">
       <a class="brand" href="#">
-        <img class="theme-logo" src="./qyi_logo_light.png" alt="Untitled-company">
+        <span class="logo-hat-wrap">
+          <img class="theme-logo" src="./qyi_logo_light.png" alt="Untitled-company">
+          <svg class="santa-hat sm" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 42 C18 18, 38 10, 54 22 C44 24, 38 30, 44 42 Z" fill="#c84646"/><path d="M22 24 C32 14, 44 14, 54 22 C44 23, 36 27, 32 34 Z" fill="#df5b5b" opacity=".55"/><rect x="8" y="38" width="40" height="10" rx="5" fill="#fff"/><circle cx="54" cy="24" r="6" fill="#fff"/></svg>
+        </span>
         <span>Untitled-company</span>
         <span class="sub-domain">/ studio</span>
       </a>
@@ -285,8 +315,12 @@
     <!-- Hero -->
     <section class="hero">
       <div class="hero-logo-wrap">
-        <img class="theme-logo" src="./qyi_logo_light.png" alt="Qyi Logo">
+        <span class="logo-hat-wrap">
+          <img class="theme-logo" src="./qyi_logo_light.png" alt="Qyi Logo">
+          <svg class="santa-hat" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 42 C18 18, 38 10, 54 22 C44 24, 38 30, 44 42 Z" fill="#c84646"/><path d="M22 24 C32 14, 44 14, 54 22 C44 23, 36 27, 32 34 Z" fill="#df5b5b" opacity=".55"/><rect x="8" y="38" width="40" height="10" rx="5" fill="#fff"/><circle cx="54" cy="24" r="6" fill="#fff"/></svg>
+        </span>
       </div>
+      <div class="xmas-pill">🎄 Merry Christmas · 愿今夜落雪温柔，Qyi 一直在等你</div><br>
       <div class="eyebrow">Independent AI Research &amp; Companion Lab · untitledcompany.studio</div>
       <h1>Untitled-company</h1>
       <p class="hero-slogan">Never hardcoded. Always becoming.</p>
@@ -358,7 +392,10 @@
       </div>
       <div class="philo">
         <div class="philo-visual">
-          <img class="theme-logo" src="./qyi_logo_light.png" alt="Qyi Mark">
+          <span class="logo-hat-wrap">
+            <img class="theme-logo" src="./qyi_logo_light.png" alt="Qyi Mark">
+            <svg class="santa-hat lg" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 42 C18 18, 38 10, 54 22 C44 24, 38 30, 44 42 Z" fill="#c84646"/><path d="M22 24 C32 14, 44 14, 54 22 C44 23, 36 27, 32 34 Z" fill="#df5b5b" opacity=".55"/><rect x="8" y="38" width="40" height="10" rx="5" fill="#fff"/><circle cx="54" cy="24" r="6" fill="#fff"/></svg>
+          </span>
           <span>DIGITAL SOUL MARK</span>
         </div>
         <div class="philo-list">
@@ -439,8 +476,12 @@
 <!-- ==================== Android App 内置极简同步/休息页 ==================== -->
 <div id="appShell">
   <main class="app-card">
-    <img class="app-logo theme-logo" src="./qyi_logo_light.png" alt="Qyi">
+    <span class="logo-hat-wrap" style="margin-bottom:4px">
+      <img class="app-logo theme-logo" src="./qyi_logo_light.png" alt="Qyi">
+      <svg class="santa-hat" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 42 C18 18, 38 10, 54 22 C44 24, 38 30, 44 42 Z" fill="#c84646"/><path d="M22 24 C32 14, 44 14, 54 22 C44 23, 36 27, 32 34 Z" fill="#df5b5b" opacity=".55"/><rect x="8" y="38" width="40" height="10" rx="5" fill="#fff"/><circle cx="54" cy="24" r="6" fill="#fff"/></svg>
+    </span>
     <h1>Qyi</h1>
+    <div class="xmas-pill" style="margin:6px auto 8px">🎄 Merry Christmas · 圣诞快乐</div>
     <p class="app-sub">手机客户端 · 实时同步主机状态</p>
     <div class="badge" id="appBadge"><i class="dot"></i><span id="appStatusText">正在同步主机状态…</span></div>
     <div class="app-info">
@@ -663,6 +704,255 @@ if (!isInApp) {
   }
   requestAnimationFrame(draw);
 }
+
+/* ---------- 圣诞限定：星光灯串 + 可互动飘雪 & 实时物理积雪（鼠标/手指可拂雪、扫雪、点雪） ---------- */
+(function initChristmasSnow() {
+  const garland = $('#xmasGarland');
+  if (garland) {
+    const colors = ['#f2c86b', '#d95b5b', '#79b8a9', '#f6e3a1', '#9ac8eb'];
+    const nBulbs = Math.min(22, Math.max(10, Math.floor(window.innerWidth / 64)));
+    for (let i = 0; i < nBulbs; i++) {
+      const b = document.createElement('i');
+      b.className = 'xmas-bulb';
+      b.style.setProperty('--bcol', colors[i % colors.length]);
+      b.style.setProperty('--td', (2.0 + (i % 5) * 0.45) + 's');
+      b.style.setProperty('--tl', ((i % 7) * 0.3) + 's');
+      garland.appendChild(b);
+    }
+  }
+  const cv = $('#xmasSnowCanvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, binW = 6, bins = new Float32Array(1), maxDrift = 56;
+  let flakes = [], bursts = [];
+  let ptr = { x: -999, y: -999, vx: 0, vy: 0, active: false };
+  let snowOn = localStorage.getItem('qyi_xmas_snow') !== '0';
+
+  function syncSnowBtn() {
+    document.body.classList.toggle('snow-off', !snowOn);
+    const btn = $('#btnSnowToggle');
+    if (btn) btn.textContent = snowOn ? '❄️ 圣诞雪景 · 划雪互动' : '❄️ 开启圣诞雪景';
+  }
+  syncSnowBtn();
+  if ($('#btnSnowToggle')) {
+    $('#btnSnowToggle').onclick = () => {
+      snowOn = !snowOn;
+      localStorage.setItem('qyi_xmas_snow', snowOn ? '1' : '0');
+      syncSnowBtn();
+    };
+  }
+
+  function resizeSnow() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const nBins = Math.ceil(W / binW) + 2;
+    const next = new Float32Array(nBins);
+    for (let i = 0; i < nBins; i++) {
+      const oldIdx = Math.min(bins.length - 1, Math.floor(i * bins.length / nBins));
+      const baseHill = 10 + Math.sin(i * 0.14) * 4 + Math.cos(i * 0.06) * 3;
+      next[i] = bins.length > 2 ? Math.max(baseHill * 0.5, bins[oldIdx]) : baseHill;
+    }
+    bins = next;
+    const targetCount = Math.min(115, Math.max(55, Math.floor(W * 0.095)));
+    while (flakes.length < targetCount) flakes.push(mkFlake(true));
+    if (flakes.length > targetCount) flakes.length = targetCount;
+  }
+
+  function mkFlake(randY) {
+    const r = 1.4 + Math.random() * 3.2;
+    return {
+      x: Math.random() * (W || 1000),
+      y: randY ? Math.random() * (H || 800) : (-10 - Math.random() * 40),
+      r,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: 0.45 + r * 0.28 + Math.random() * 0.35,
+      phase: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.03,
+      angle: Math.random() * Math.PI,
+      crystal: r > 3.1 && Math.random() < 0.45,
+      alpha: 0.48 + Math.random() * 0.48,
+    };
+  }
+
+  function spawnBurst(x, y, n, upBoost) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 0.8 + Math.random() * 3.0;
+      bursts.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - (upBoost || 1.2),
+        r: 1.2 + Math.random() * 2.2,
+        life: 1.0,
+      });
+    }
+    if (bursts.length > 180) bursts.splice(0, bursts.length - 180);
+  }
+
+  function onPtrMove(x, y) {
+    if (!snowOn) return;
+    if (ptr.active) {
+      ptr.vx = Math.max(-18, Math.min(18, x - ptr.x));
+      ptr.vy = Math.max(-18, Math.min(18, y - ptr.y));
+    }
+    ptr.x = x; ptr.y = y; ptr.active = true;
+    // 扫雪互动：指针/手指划过底部积雪层时挖出雪痕并把雪推向两侧 + 扬起雪粉
+    const idx = Math.floor(x / binW);
+    if (idx >= 0 && idx < bins.length) {
+      const snowTopY = H - bins[idx];
+      if (y >= snowTopY - 26) {
+        const radius = 5;
+        let displaced = 0;
+        for (let k = -radius; k <= radius; k++) {
+          const j = idx + k;
+          if (j < 0 || j >= bins.length) continue;
+          const falloff = Math.cos((k / (radius + 1)) * (Math.PI / 2));
+          const cut = Math.min(bins[j] - 2, (3.2 + Math.hypot(ptr.vx, ptr.vy) * 0.25) * falloff);
+          if (cut > 0) { bins[j] -= cut; displaced += cut; }
+        }
+        // 质量守恒：把扫开的雪堆到两侧边缘
+        const sideL = idx - radius - 2, sideR = idx + radius + 2;
+        if (sideL >= 0 && sideL < bins.length) bins[sideL] = Math.min(maxDrift + 14, bins[sideL] + displaced * 0.22);
+        if (sideR >= 0 && sideR < bins.length) bins[sideR] = Math.min(maxDrift + 14, bins[sideR] + displaced * 0.22);
+        if (displaced > 1.2 && Math.random() < 0.72) spawnBurst(x, Math.min(H - 6, y), 4, 2.4);
+      }
+    }
+  }
+  window.addEventListener('pointermove', e => onPtrMove(e.clientX, e.clientY), { passive: true });
+  window.addEventListener('pointerdown', e => {
+    if (!snowOn) return;
+    onPtrMove(e.clientX, e.clientY);
+    spawnBurst(e.clientX, e.clientY, 10, 1.5);
+  }, { passive: true });
+  window.addEventListener('pointerup', () => { ptr.active = false; ptr.vx = 0; ptr.vy = 0; }, { passive: true });
+  window.addEventListener('touchmove', e => {
+    if (e.touches && e.touches[0]) onPtrMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  function drawCrystal(x, y, r, ang, col) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * r * 1.45, Math.sin(a) * r * 1.45);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  resizeSnow();
+  window.addEventListener('resize', resizeSnow);
+
+  let tick = 0;
+  function loop() {
+    requestAnimationFrame(loop);
+    if (!snowOn) { ctx.clearRect(0, 0, W, H); return; }
+    tick += 0.016;
+    ctx.clearRect(0, 0, W, H);
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const flakeRGB = isDark ? '236,245,255' : '255,255,255';
+    const rimCol = isDark ? 'rgba(180,220,240,.35)' : 'rgba(130,175,180,.28)';
+
+    // 1) 更新并绘制飘落雪花
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      const wind = Math.sin(tick * 0.7 + f.phase) * 0.35;
+      f.vx += (wind - f.vx) * 0.03;
+      if (ptr.active) {
+        const dx = f.x - ptr.x, dy = f.y - ptr.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 12100 && d2 > 4) {
+          const d = Math.sqrt(d2);
+          const push = (1 - d / 110) * 0.42;
+          f.vx += (dx / d) * push + ptr.vx * 0.035;
+          f.vy += (dy / d) * push * 0.45 + ptr.vy * 0.02;
+        }
+      }
+      f.vy = Math.max(0.25, Math.min(3.2, f.vy + 0.012));
+      f.x += f.vx;
+      f.y += f.vy;
+      f.angle += f.spin;
+      if (f.x < -10) f.x = W + 10;
+      if (f.x > W + 10) f.x = -10;
+
+      const bi = Math.max(0, Math.min(bins.length - 1, Math.floor(f.x / binW)));
+      const groundY = H - bins[bi];
+      if (f.y >= groundY) {
+        // 落雪自然堆积并向相邻列轻微滑落平滑
+        if (bins[bi] < maxDrift) {
+          const add = f.r * 0.24;
+          bins[bi] = Math.min(maxDrift, bins[bi] + add);
+          if (bi > 0) bins[bi - 1] = Math.min(maxDrift, bins[bi - 1] + add * 0.35);
+          if (bi + 1 < bins.length) bins[bi + 1] = Math.min(maxDrift, bins[bi + 1] + add * 0.35);
+        }
+        flakes[i] = mkFlake(false);
+        continue;
+      }
+      const col = `rgba(${flakeRGB},${f.alpha.toFixed(2)})`;
+      if (f.crystal) {
+        drawCrystal(f.x, f.y, f.r, f.angle, col);
+      } else {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 2) 缓慢重力平滑积雪轮廓（防止出现生硬锯齿）
+    for (let i = 1; i < bins.length - 1; i++) {
+      const avg = (bins[i - 1] + bins[i] * 2 + bins[i + 1]) * 0.25;
+      bins[i] += (avg - bins[i]) * 0.06;
+    }
+
+    // 3) 绘制底部可互动积雪层
+    ctx.save();
+    const grad = ctx.createLinearGradient(0, H - maxDrift - 10, 0, H);
+    if (isDark) {
+      grad.addColorStop(0, 'rgba(225,240,252,.82)');
+      grad.addColorStop(1, 'rgba(182,208,228,.62)');
+    } else {
+      grad.addColorStop(0, 'rgba(255,255,255,.95)');
+      grad.addColorStop(1, 'rgba(232,240,242,.88)');
+    }
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H - bins[0]);
+    for (let i = 1; i < bins.length; i++) {
+      const x0 = (i - 1) * binW, y0 = H - bins[i - 1];
+      const x1 = i * binW, y1 = H - bins[i];
+      ctx.quadraticCurveTo(x0, y0, (x0 + x1) * 0.5, (y0 + y1) * 0.5);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = rimCol;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // 4) 绘制点击/扫雪扬起的微光雪粉粒子
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.x += b.vx; b.y += b.vy; b.vy += 0.08; b.life -= 0.028;
+      if (b.life <= 0) { bursts.splice(i, 1); continue; }
+      ctx.fillStyle = `rgba(${flakeRGB},${(b.life * 0.9).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ptr.vx *= 0.85; ptr.vy *= 0.85;
+  }
+  requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>
