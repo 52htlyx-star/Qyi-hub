@@ -6,12 +6,12 @@
   "latest_version": "1.1.6",
   "ui_version": "1.1.6",
   "version_code": 13,
-  "ui_rev": 5,
+  "ui_rev": 6,
   "apk_sha256": "7eaf35812e59d28307597f51f5183200dde797d7477d25c6c3b1875a2f71103c",
-  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=13_5",
+  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=13_6",
   "config": {
     "presence_enabled": true,
     "fallback_hub": "https://qyi-hub.pages.dev"
   },
-  "updated_at": "2026-12-24 15:20"
+  "updated_at": "2026-12-24 20:32"
 }
