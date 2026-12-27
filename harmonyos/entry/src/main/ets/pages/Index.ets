@@ -6,8 +6,8 @@ import { window } from '@kit.ArkUI';
 import { common, Want } from '@kit.AbilityKit';
 
 const HUB_BASE_URL: string = 'https://untitledcompany.studio';
-const APP_VERSION_NAME: string = '1.1.5-レイム';
-const APP_VERSION_CODE: number = 11;
+const APP_VERSION_NAME: string = '1.1.7';
+const APP_VERSION_CODE: number = 13;
 const PREFS_NAME: string = 'qyi_hot_prefs';
 
 interface StatusPayload {
@@ -419,7 +419,7 @@ struct Index {
         .fontWeight(FontWeight.Medium)
         .fontColor(this.isDark ? '#E4E6EA' : '#2B2D31')
         .letterSpacing(1.2)
-      Text('正在唤醒连接…')
+      Text('Core v0.6.1 · 正在唤醒连接…')
         .fontSize(12)
         .fontColor(this.isDark ? '#8B919B' : '#8A8F98')
         .margin({ top: 8 })
@@ -449,7 +449,7 @@ struct Index {
           .fontWeight(FontWeight.Bold)
           .fontColor(this.isDark ? '#E4E6EA' : '#2B2D31')
 
-        Text('HarmonyOS NEXT 原生守护 · 随时重连')
+        Text('HarmonyOS NEXT 原生守护 · Core v0.6.1')
           .fontSize(12)
           .fontColor(this.isDark ? '#8B919B' : '#8A8F98')
           .margin({ top: 5, bottom: 18 })
@@ -465,7 +465,8 @@ struct Index {
           Row() {
             Text('当前客户端').fontSize(12).fontColor(this.isDark ? '#8B919B' : '#8A8F98')
             Blank()
-            Text(`v${APP_VERSION_NAME}`).fontSize(12).fontWeight(FontWeight.Medium)
+            Text(this.cachedUiVersion ? `v${APP_VERSION_NAME} · UI ${this.cachedUiVersion}` : `v${APP_VERSION_NAME}`)
+              .fontSize(12).fontWeight(FontWeight.Medium)
               .fontColor(this.isDark ? '#E4E6EA' : '#2B2D31')
           }.width('100%')
 

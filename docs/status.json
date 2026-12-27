@@ -2,16 +2,18 @@
   "is_open": true,
   "chat_url": "https://qyi.untitledcompany.studio",
   "open_hours": "21：00-24：00",
-  "notice": "Qyi 升级至 v1.1.6：\n1. 全新「聊天记录」检索面板：支持按关键词全文搜索与按日期回看所有历史对话；\n2. 新增「引用对话」机制：点击或双击任意气泡，或在聊天记录里一键引用往期对话接着聊；\n3. 全 App 细腻感知：Qyi 现在能感知你在 App 内的翻看记录、引用、切换主题/版本/性格与书桌等全部动作，并下发 ui_rev=5 热更新。",
+  "notice": "Qyi（懿拾）v0.6.1 正式上线：\n1. 全新「懿拾 YÌ SHÍ」时钟印记亮相官网——在变化中有所持守，在流逝中有所拾取；\n2. 精简模型选择：现仅保留 v0.6.1（默认推荐）、v0.5.4 与 v0.5.4-2x，点击顶栏版本徽章或控制台即可一键切换；\n3. 客户端已通过 ui_rev=11 无感热更新。",
   "latest_version": "1.1.6",
-  "ui_version": "1.1.6",
+  "ui_version": "1.1.7",
   "version_code": 13,
-  "ui_rev": 10,
+  "ui_rev": 11,
   "apk_sha256": "7eaf35812e59d28307597f51f5183200dde797d7477d25c6c3b1875a2f71103c",
-  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=13_10",
+  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=13_11",
   "config": {
     "presence_enabled": true,
+    "core_version": "0.6.1",
+    "variants": ["v061", "v054", "koishi_2x"],
     "fallback_hub": "https://qyi-hub.pages.dev"
   },
-  "updated_at": "2026-12-25 00:20"
+  "updated_at": "2026-12-27 11:45"
 }

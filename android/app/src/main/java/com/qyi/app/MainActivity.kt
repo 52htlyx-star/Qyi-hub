@@ -321,7 +321,7 @@ class MainActivity : AppCompatActivity() {
               @keyframes pulse{0%,100%{transform:scale(1);opacity:.72}50%{transform:scale(1.38);opacity:1}}
               @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
             </style></head><body>
-              <div class="wrap"><div class="dot"></div><div class="t">Qyi</div><div class="s">正在唤醒连接…</div></div>
+              <div class="wrap"><div class="dot"></div><div class="t">Qyi</div><div class="s">Core v0.6.1 · 正在唤醒连接…</div></div>
             </body></html>
         """.trimIndent()
         webView.loadDataWithBaseURL("https://local.qyi.app/", html, "text/html", "UTF-8", null)
@@ -364,7 +364,7 @@ class MainActivity : AppCompatActivity() {
               <div class="card">
                 <div class="pill"><span class="dot"></span>主机休息或网络未连通</div>
                 <h2>Qyi</h2>
-                <div class="sub">安静守候 · 随时重连</div>
+                <div class="sub">安静守候 · Core v0.6.1 · 随时重连</div>
                 <div class="box">
                   <div class="row"><span>开放时段</span><b>$hours</b></div>
                   <div class="row"><span>当前客户端</span><b>v$verDisplay</b></div>
