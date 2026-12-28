@@ -55,6 +55,9 @@ class MainActivity : AppCompatActivity() {
     private var showingOfflineFallback: Boolean = false
 
     @Volatile
+    private var clearHistoryOnNextFinish: Boolean = false
+
+    @Volatile
     private var isDarkThemeActive: Boolean = false
 
     private val filePickerLauncher = registerForActivityResult(
@@ -211,6 +214,10 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 CookieManager.getInstance().flush()
+                if (clearHistoryOnNextFinish && !url.isNullOrBlank() && !url.startsWith("https://local.qyi.app") && !url.startsWith("about:blank")) {
+                    clearHistoryOnNextFinish = false
+                    view?.clearHistory()
+                }
             }
 
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -267,11 +274,25 @@ class MainActivity : AppCompatActivity() {
                     "(function(){return window.handleAndroidBack ? !!window.handleAndroidBack() : false;})()"
                 ) { res ->
                     if (res == "true") return@evaluateJavascript
-                    val curUrl = webView.url ?: ""
-                    if (webView.canGoBack() &&
-                        !curUrl.startsWith("about:blank") &&
-                        !curUrl.startsWith("https://local.qyi.app")
-                    ) {
+                    val canSafeBack = run {
+                        val curUrl = webView.url ?: ""
+                        if (!webView.canGoBack() ||
+                            curUrl.startsWith("about:blank") ||
+                            curUrl.startsWith("https://local.qyi.app")
+                        ) {
+                            false
+                        } else {
+                            val bf = webView.copyBackForwardList()
+                            val prevIdx = bf.currentIndex - 1
+                            val prevUrl = if (prevIdx >= 0) (bf.getItemAtIndex(prevIdx)?.url ?: "") else ""
+                            prevUrl.isNotBlank() &&
+                                !prevUrl.startsWith("about:blank") &&
+                                !prevUrl.startsWith("https://local.qyi.app") &&
+                                !prevUrl.contains("offline=1") &&
+                                !prevUrl.contains("?app=1")
+                        }
+                    }
+                    if (canSafeBack) {
                         webView.goBack()
                     } else {
                         val now = System.currentTimeMillis()
@@ -572,6 +593,7 @@ class MainActivity : AppCompatActivity() {
                     webView.clearCache(true)
                 }
                 if (targetUrl != null) {
+                    clearHistoryOnNextFinish = true
                     webView.loadUrl(targetUrl!!)
                 } else {
                     showNativeOfflineCard(isDarkThemeActive)

@@ -127,6 +127,7 @@ struct Index {
   ));
   private trustedOrigin: boolean = true;
   private shouldClearWebCache: boolean = false;
+  private shouldClearHistoryOnEnd: boolean = true;
   private webMounted: boolean = false;
   private pausedAtMs: number = 0;
   private lastBackMs: number = 0;
@@ -312,6 +313,7 @@ struct Index {
       }
 
       this.currentUrl = nextUrl;
+      this.shouldClearHistoryOnEnd = true;
       this.viewState = 'web';
       if (this.webMounted) {
         if (this.shouldClearWebCache) {
@@ -367,6 +369,30 @@ struct Index {
     }
   }
 
+  private canSafelyGoBack(): boolean {
+    try {
+      if (!this.controller.accessBackward()) {
+        return false;
+      }
+      const hist = this.controller.getBackForwardEntries();
+      const prevIdx = hist.currentIndex - 1;
+      if (prevIdx < 0) {
+        return false;
+      }
+      const prevItem = hist.getItemAtIndex(prevIdx);
+      const prevUrl = String(prevItem?.historyUrl ?? prevItem?.historyRawUrl ?? '');
+      if (!prevUrl ||
+        prevUrl.startsWith('about:blank') ||
+        prevUrl.includes('offline=1') ||
+        prevUrl.includes('?app=1')) {
+        return false;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   onBackPress(): boolean {
     if (this.viewState === 'web' && this.webMounted) {
       try {
@@ -377,7 +403,7 @@ struct Index {
               return;
             }
             try {
-              if (this.controller.accessBackward()) {
+              if (this.canSafelyGoBack()) {
                 this.controller.backward();
                 return;
               }
@@ -562,9 +588,14 @@ struct Index {
               this.trustedOrigin = this.checkTrustedUrl(event.url);
             }
           })
-          .onPageEnd(() => {
+          .onPageEnd((event) => {
             try {
               webview.WebCookieManager.saveCookieAsync();
+              const endUrl = String(event?.url ?? '');
+              if (this.shouldClearHistoryOnEnd && endUrl && !endUrl.startsWith('about:blank')) {
+                this.shouldClearHistoryOnEnd = false;
+                this.controller.clearHistory();
+              }
             } catch (_) {
             }
           })
