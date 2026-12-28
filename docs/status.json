@@ -5,21 +5,25 @@
   "notice": "Qyi v1.2.1 三端客户端焕新发布：\n1. 新增五种性格专属光点陪伴背景与跨层汇聚粒子小人偶遇彩蛋（粒子从对话气泡后方背景缓缓上浮至顶层凝成 Qyi），空白页点按可展开莫比乌斯环；\n2. 全面优化三端高刷原生帧率（60~144+ FPS 丝滑渲染）与零闪屏柔和启动揭幕，消除旧版启动页闪帧；\n3. 新增多行输入、专注阅读与移动端底部五页切换（Windows / Android / HarmonyOS NEXT 版本号 16）。",
   "latest_version": "1.2.1",
   "ui_version": "1.2.1",
-  "version_code": 16,
-  "ui_rev": 19,
-  "apk_sha256": "ffb90a382da1c1979818ef7eb359a6f14474cddca97bb9c7a21fb2e0d4768e44",
-  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=16_19",
-  "windows_url": "https://untitledcompany.studio/Qyi.exe?v=16",
-  "windows_sha256": "f75da18194c7db4569655a60a67b9e620e5642667d01d16920249f403b2f7867",
-  "harmonyos_hap_url": "https://untitledcompany.studio/Qyi-1.2.1-HarmonyOS.hap?v=16",
-  "harmonyos_hap_sha256": "da528f82229a244fb603d645ec4f5a315a047b45c9d4c6175f3cb5a8b5e92dca",
-  "harmonyos_app_url": "https://untitledcompany.studio/Qyi-1.2.1-HarmonyOS.app?v=16",
-  "harmonyos_app_sha256": "49bdbbf901b359a37bd49975236d18d9269cea0b90235d4cd4fd9009cd662396",
+  "version_code": 17,
+  "ui_rev": 20,
+  "apk_sha256": "d9b24761b29d01480d16bddf3a2e8a9166781492adbb706aa485001f3c997d94",
+  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=17_20",
+  "windows_url": "https://untitledcompany.studio/Qyi.exe?v=17_20",
+  "windows_sha256": "7a64f6b35bbfaeceb9d0baec525f84c13f43966fe8a2b03e06548a9453e74623",
+  "harmonyos_hap_url": "https://untitledcompany.studio/Qyi-1.2.1-HarmonyOS.hap?v=17_20",
+  "harmonyos_hap_sha256": "24d5c84cdec8b8fb529c1975cb4007672eb110ec2ffc3a5846cd4a76045bbafb",
+  "harmonyos_app_url": "https://untitledcompany.studio/Qyi-1.2.1-HarmonyOS.app?v=17_20",
+  "harmonyos_app_sha256": "2195846a921befa5a910dec9d70c88bdd711ac048984ed89d987e7a5be712a08",
   "config": {
     "presence_enabled": true,
     "core_version": "0.6.1",
-    "variants": ["v061", "v054", "koishi_2x"],
+    "variants": [
+      "v061",
+      "v054",
+      "koishi_2x"
+    ],
     "fallback_hub": "https://qyi-hub.pages.dev"
   },
-  "updated_at": "2026-12-28 21:13"
+  "updated_at": "2026-12-28 21:24"
 }
