@@ -609,9 +609,12 @@ async function loadStatus() {
       cChat.textContent = '等待主机开放';
       cChat.classList.add('disabled');
     }
-    // 官网按钮始终使用同源相对路径，确保 http/https 下都能直接下载不出错
-    $('#heroBtnApk').href = './Qyi.apk';
-    $('#footBtnApk').href = './Qyi.apk';
+    // 官网按钮始终使用同源相对路径并附带版本穿透参数，确保 CDN 即刻分发最新安装包
+    const bust = `?v=${d.version_code || 16}_${d.ui_rev || 19}`;
+    $('#heroBtnApk').href = `./Qyi.apk${bust}`;
+    $('#footBtnApk').href = `./Qyi.apk${bust}`;
+    if ($('#heroBtnWin')) $('#heroBtnWin').href = `./Qyi.exe${bust}`;
+    if ($('#footBtnWin')) $('#footBtnWin').href = `./Qyi.exe${bust}`;
     $('#heroApkLabel').textContent = `下载 Android 客户端 (v${ver})`;
     $('#footApkLabel').textContent = `下载 Android 客户端 (v${ver})`;
     if ($('#heroWinLabel')) $('#heroWinLabel').textContent = `下载 Windows 客户端 (v${ver})`;
@@ -619,7 +622,7 @@ async function loadStatus() {
     if ($('#footHapLabel')) $('#footHapLabel').textContent = `HarmonyOS NEXT (v${ver} .hap)`;
     if ($('#footBtnHap') && d.harmonyos_hap_url) {
       const hapFile = `Qyi-${ver}-HarmonyOS.hap`;
-      $('#footBtnHap').href = `./${hapFile}`;
+      $('#footBtnHap').href = `./${hapFile}${bust}`;
       $('#footBtnHap').setAttribute('download', hapFile);
     }
 
