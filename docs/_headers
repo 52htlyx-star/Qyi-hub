@@ -19,12 +19,12 @@
   Content-Disposition: attachment; filename="Qyi.exe"
   Cache-Control: public, max-age=60, must-revalidate
 
-/Qyi-1.2.0-HarmonyOS.hap
+/Qyi-1.2.1-HarmonyOS.hap
   Content-Type: application/octet-stream
-  Content-Disposition: attachment; filename="Qyi-1.2.0-HarmonyOS.hap"
+  Content-Disposition: attachment; filename="Qyi-1.2.1-HarmonyOS.hap"
   Cache-Control: public, max-age=60, must-revalidate
 
-/Qyi-1.2.0-HarmonyOS.app
+/Qyi-1.2.1-HarmonyOS.app
   Content-Type: application/octet-stream
-  Content-Disposition: attachment; filename="Qyi-1.2.0-HarmonyOS.app"
+  Content-Disposition: attachment; filename="Qyi-1.2.1-HarmonyOS.app"
   Cache-Control: public, max-age=60, must-revalidate
