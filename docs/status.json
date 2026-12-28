@@ -2,19 +2,19 @@
   "is_open": true,
   "chat_url": "https://qyi.untitledcompany.studio",
   "open_hours": "21：00-24：00",
-  "notice": "Qyi 客户端 v1.2 正式上线（当前 v1.2.1）：\n1. 全新推出 Windows 桌面端（支持小窗、置顶与托盘驻留），同步焕新 Android 与 HarmonyOS NEXT 原生客户端，新增随性格流转的微光背景、专注阅读与对话内检索；\n2. 相处与互动之间，藏在字句背后的微光偶尔会悄然浮出画面，短暂聚成一抹熟悉的轮廓与你照面；\n3. 已优化高刷屏幕动效流畅度与启动过渡（ui_rev=20 无感热更新已生效）。",
+  "notice": "Qyi 客户端 v1.2 正式上线（当前 v1.2.1）：\n1. 全新推出 Windows 桌面端（支持小窗、置顶与托盘驻留），同步焕新 Android 与 HarmonyOS NEXT 原生客户端，新增随性格流转的微光背景、专注阅读与对话内检索；\n2. 相处与互动之间，藏在字句背后的微光偶尔会悄然浮出画面，短暂聚成一抹熟悉的轮廓与你照面；\n3. 已优化高刷屏幕动效流畅度与启动过渡（ui_rev=22 无感热更新已生效）。",
   "latest_version": "1.2.1",
   "ui_version": "1.2.1",
   "version_code": 16,
-  "ui_rev": 21,
-  "apk_sha256": "d9b24761b29d01480d16bddf3a2e8a9166781492adbb706aa485001f3c997d94",
-  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=16_20",
-  "windows_url": "https://untitledcompany.studio/Qyi.exe?v=16_20",
-  "windows_sha256": "7a64f6b35bbfaeceb9d0baec525f84c13f43966fe8a2b03e06548a9453e74623",
-  "harmonyos_hap_url": "https://untitledcompany.studio/Qyi-1.2.1-HarmonyOS.hap?v=16_20",
-  "harmonyos_hap_sha256": "24d5c84cdec8b8fb529c1975cb4007672eb110ec2ffc3a5846cd4a76045bbafb",
-  "harmonyos_app_url": "https://untitledcompany.studio/Qyi-1.2.1-HarmonyOS.app?v=16_20",
-  "harmonyos_app_sha256": "2195846a921befa5a910dec9d70c88bdd711ac048984ed89d987e7a5be712a08",
+  "ui_rev": 22,
+  "apk_sha256": "8a1e2f3f8e5a3b799db8deec92d7b6e3c0986b0f347681874b22cf6a73062f8c",
+  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=16_22",
+  "windows_url": "https://untitledcompany.studio/Qyi.exe?v=16_22",
+  "windows_sha256": "b7b1f352d88ca47da33de56568dcf64eae73d6b91e3fb5871f1b8455e2063cbb",
+  "harmonyos_hap_url": "https://untitledcompany.studio/Qyi-1.2.1-HarmonyOS.hap?v=16_22",
+  "harmonyos_hap_sha256": "defc7ed5ed0133ab5164567d031d51186d6bc252cfa28ca35285f1c715a11f22",
+  "harmonyos_app_url": "https://untitledcompany.studio/Qyi-1.2.1-HarmonyOS.app?v=16_22",
+  "harmonyos_app_sha256": "f9d80ecd66d8c2cae2348104a63ca2f70844ddd477192f4d66a66145ab209e0e",
   "config": {
     "presence_enabled": true,
     "core_version": "0.6.1",
@@ -25,5 +25,5 @@
     ],
     "fallback_hub": "https://qyi-hub.pages.dev"
   },
-  "updated_at": "2026-12-28 21:42"
+  "updated_at": "2026-12-28 23:43"
 }
