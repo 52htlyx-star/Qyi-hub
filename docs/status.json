@@ -6,7 +6,7 @@
   "latest_version": "1.2.1",
   "ui_version": "1.2.1",
   "version_code": 16,
-  "ui_rev": 20,
+  "ui_rev": 21,
   "apk_sha256": "d9b24761b29d01480d16bddf3a2e8a9166781492adbb706aa485001f3c997d94",
   "apk_url": "https://untitledcompany.studio/Qyi.apk?v=16_20",
   "windows_url": "https://untitledcompany.studio/Qyi.exe?v=16_20",
@@ -25,5 +25,5 @@
     ],
     "fallback_hub": "https://qyi-hub.pages.dev"
   },
-  "updated_at": "2026-12-28 21:29"
+  "updated_at": "2026-12-28 21:42"
 }
