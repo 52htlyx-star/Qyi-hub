@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "com.qyi.app",
+    "vendor": "untitledcompany",
+    "versionCode": 12,
+    "versionName": "1.1.6",
+    "icon": "$media:icon",
+    "label": "$string:app_name"
+  }
+}

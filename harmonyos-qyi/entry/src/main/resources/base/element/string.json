@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Qyi 客户端"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Qyi 主页面"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Qyi"
+    },
+    {
+      "name": "app_name",
+      "value": "Qyi"
+    }
+  ]
+}

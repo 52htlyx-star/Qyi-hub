@@ -1,0 +1,7 @@
+{
+  "modelVersion": "26.0.1",
+  "name": "qyi",
+  "version": "1.1.6",
+  "description": "Qyi 客户端（HarmonyOS ArkTS 移植版）",
+  "dependencies": {}
+}

@@ -1,0 +1,26 @@
+# DevEco Studio / HarmonyOS
+/.idea/
+/.hvigor/
+/.cache/
+/.sign/
+/local.properties
+/.deveco/
+/oh_modules/
+/build/
+**/build/
+**/oh_modules/
+**/.preview/
+**/.cxx/
+
+# Signing material must never be committed
+*.p12
+*.cer
+*.p7b
+*.csr
+*.jks
+*.keystore
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
