@@ -2,28 +2,29 @@
   "is_open": true,
   "chat_url": "https://qyi.untitledcompany.studio",
   "open_hours": "21：00-24：00",
-  "notice": "Qyi 客户端 v1.2 正式上线（当前 v1.2.1）：\n1. 全新推出 Windows 桌面端（支持小窗、置顶与托盘驻留），同步焕新 Android 与 HarmonyOS NEXT 原生客户端，新增随性格流转的微光背景、专注阅读与对话内检索；\n2. 相处与互动之间，藏在字句背后的微光偶尔会悄然浮出画面，短暂聚成一抹熟悉的轮廓与你照面；\n3. 已优化高刷屏幕动效流畅度与启动过渡（ui_rev=22 无感热更新已生效）。",
+  "notice": "Qyi v0.6.2-v0.3 全新上架（客户端当前 v1.2.1）：\n1. 核心模型新增上架「v0.6.2-v0.3（携兮 v0.3）」，可在对话页右上角控制台随时与 v0.6.1、v0.5.4、v0.5.4-2x 热切换或设为默认——经历的回响、安静倾听与相处边界感更加细腻自然；\n2. Windows 桌面端、Android 与 HarmonyOS NEXT 三端客户端同步支持，随性格流转的微光偶尔会在互动间悄然聚成熟悉的轮廓与你照面。",
   "latest_version": "1.2.1",
   "ui_version": "1.2.1",
   "version_code": 16,
-  "ui_rev": 22,
+  "ui_rev": 23,
   "apk_sha256": "8a1e2f3f8e5a3b799db8deec92d7b6e3c0986b0f347681874b22cf6a73062f8c",
-  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=16_22",
-  "windows_url": "https://untitledcompany.studio/Qyi.exe?v=16_22",
+  "apk_url": "https://untitledcompany.studio/Qyi.apk?v=16_23",
+  "windows_url": "https://untitledcompany.studio/Qyi.exe?v=16_23",
   "windows_sha256": "b7b1f352d88ca47da33de56568dcf64eae73d6b91e3fb5871f1b8455e2063cbb",
-  "harmonyos_hap_url": "https://untitledcompany.studio/Qyi-1.2.1-HarmonyOS.hap?v=16_22",
+  "harmonyos_hap_url": "https://untitledcompany.studio/Qyi-1.2.1-HarmonyOS.hap?v=16_23",
   "harmonyos_hap_sha256": "defc7ed5ed0133ab5164567d031d51186d6bc252cfa28ca35285f1c715a11f22",
-  "harmonyos_app_url": "https://untitledcompany.studio/Qyi-1.2.1-HarmonyOS.app?v=16_22",
+  "harmonyos_app_url": "https://untitledcompany.studio/Qyi-1.2.1-HarmonyOS.app?v=16_23",
   "harmonyos_app_sha256": "f9d80ecd66d8c2cae2348104a63ca2f70844ddd477192f4d66a66145ab209e0e",
   "config": {
     "presence_enabled": true,
-    "core_version": "0.6.1",
+    "core_version": "0.6.2-v0.3",
     "variants": [
+      "v063_2l",
       "v061",
       "v054",
       "koishi_2x"
     ],
     "fallback_hub": "https://qyi-hub.pages.dev"
   },
-  "updated_at": "2026-12-28 23:43"
+  "updated_at": "2026-12-30 23:32"
 }
